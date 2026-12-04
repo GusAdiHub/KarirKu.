@@ -1,0 +1,117 @@
+import { experienceSchema, type Resume } from "../model/resume";
+import type { ResumeAction } from "../store/resume-reducer";
+import { AchievementField } from "./achievement-field";
+import { EntrySection } from "./entry-section";
+import { ValidatedTextField } from "./validated-text-field";
+
+const dateHint = "Isi tahun saja (YYYY) atau tahun dan bulan (YYYY-MM).";
+const fields = [
+  { key: "company", label: "Perusahaan" },
+  { key: "title", label: "Jabatan" },
+  { key: "employmentType", label: "Jenis kerja" },
+  { key: "location", label: "Lokasi" },
+  { key: "startDate", label: "Tanggal mulai kerja", hint: dateHint },
+] as const;
+
+export function ExperienceFields({
+  entries,
+  dispatch,
+}: {
+  entries: Resume["experience"];
+  dispatch: (action: ResumeAction) => void;
+}) {
+  return (
+    <EntrySection
+      sectionId="experience"
+      title="Pengalaman kerja dan magang"
+      entryLabel="pengalaman"
+      firstField="company"
+      entries={entries}
+      entryTitle={(entry) => entry.company?.trim() || entry.title}
+      onAdd={(id) =>
+        dispatch({
+          type: "addEntry",
+          collection: "experience",
+          entry: { id },
+          updatedAt: new Date().toISOString(),
+        })
+      }
+      onRemove={(id) =>
+        dispatch({
+          type: "removeEntry",
+          collection: "experience",
+          id,
+          updatedAt: new Date().toISOString(),
+        })
+      }
+    >
+      {(entry, panelId) => {
+        function update(fields: Partial<Omit<typeof entry, "id">>) {
+          dispatch({
+            type: "updateEntry",
+            collection: "experience",
+            id: entry.id,
+            fields,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+        return (
+          <>
+            {fields.map((field) => (
+              <ValidatedTextField
+                key={field.key}
+                id={`${panelId}-${field.key}`}
+                label={field.label}
+                hint={"hint" in field ? field.hint : undefined}
+                schema={experienceSchema.shape[field.key]}
+                savedValue={entry[field.key] ?? ""}
+                onValidChange={(value) => update({ [field.key]: value })}
+              />
+            ))}
+            <label className="flex min-h-11 items-center gap-2 text-small font-semibold">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={entry.current}
+                onChange={(event) => update({ current: event.target.checked })}
+              />
+              Masih bekerja di sini
+            </label>
+            <div hidden={entry.current}>
+              <ValidatedTextField
+                id={`${panelId}-endDate`}
+                label="Tanggal akhir kerja"
+                hint={dateHint}
+                schema={experienceSchema.shape.endDate}
+                savedValue={entry.endDate ?? ""}
+                onValidChange={(value) => update({ endDate: value })}
+              />
+            </div>
+            <div className="grid min-w-0 gap-2">
+              <label
+                htmlFor={`${panelId}-description`}
+                className="text-small font-semibold"
+              >
+                Deskripsi pekerjaan
+              </label>
+              <textarea
+                id={`${panelId}-description`}
+                rows={3}
+                className="ui-input resize-y"
+                value={entry.description ?? ""}
+                onChange={(event) =>
+                  update({ description: event.target.value })
+                }
+              />
+            </div>
+            <AchievementField
+              id={`${panelId}-achievements`}
+              achievements={entry.achievements}
+              onChange={(achievements) => update({ achievements })}
+            />
+          </>
+        );
+      }}
+    </EntrySection>
+  );
+}

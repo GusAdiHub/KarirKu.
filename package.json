@@ -1,0 +1,44 @@
+{
+  "name": "karirku",
+  "version": "1.1.0",
+  "private": true,
+  "engines": {
+    "node": "26.x",
+    "npm": "11.x"
+  },
+  "packageManager": "npm@11.20.0",
+  "scripts": {
+    "postinstall": "node scripts/patch-react-pdf-types.mjs",
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "ci": "npm run lint && npm run typecheck && npm test && KARIRKU_STATIC_EXPORT=1 npm run build",
+    "test:e2e": "playwright test",
+    "test:chromium": "playwright test e2e/home.spec.ts e2e/editor-preview.spec.ts"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "4.9.2",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.0",
+    "postcss": "^8.5.34",
+    "prettier": "^3.9.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

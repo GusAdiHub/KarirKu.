@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/Geist-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Ext";
+  src: url("/fonts/Geist-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --color-primary: #174d37;
+  --color-primary-hover: #103b2a;
+  --color-ink: #171a18;
+  --color-canvas: #f8f9f6;
+  --color-surface: #ffffff;
+  --color-selected: #e6efe8;
+  --color-muted: #626963;
+  --color-border: #dfe3de;
+  --color-input-border: #828a83;
+  --color-soft-ink: #292e2a;
+  --color-error: #b91c1c;
+  --color-error-bg: #fce8e6;
+  --color-preview-canvas: #ecefeb;
+
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-heading: Geist, "Geist Ext", var(--font-sans);
+  --container-site: 80rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+
+  --text-display: 4rem;
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 600;
+  --text-display-mobile: 2.5rem;
+  --text-display-mobile--line-height: 1.1;
+  --text-display-mobile--font-weight: 600;
+  --text-h1: 3rem;
+  --text-h1--line-height: 1.1;
+  --text-h1--font-weight: 600;
+  --text-h2: 2.25rem;
+  --text-h2--line-height: 1.15;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.25;
+  --text-h3--font-weight: 600;
+  --text-body-large: 1.125rem;
+  --text-body-large--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+  --text-caption--font-weight: 500;
+}
+
+:root {
+  color-scheme: light;
+  --control-height: 2.75rem;
+  --motion-control: 150ms;
+  --motion-state: 200ms;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body text-ink;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-site px-4 lg:px-8;
+  }
+
+  .ui-button {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border px-4 py-2 text-center text-small font-semibold;
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--motion-control);
+  }
+
+  .ui-input {
+    @apply min-h-(--control-height) w-full min-w-0 rounded-control border border-input-border bg-surface px-3 py-2 text-body text-ink placeholder:text-muted;
+  }
+
+  .ui-input[aria-invalid="true"] {
+    @apply border-error;
+  }
+
+  .ui-dialog {
+    @apply fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-panel border border-border bg-surface p-6 text-ink;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+  }
+
+  .ui-dialog::backdrop {
+    background: rgb(23 26 24 / 45%);
+  }
+
+  .ui-dialog[open],
+  .ui-disclosure[open] > div {
+    animation: ui-appear var(--motion-state) ease-out;
+  }
+}
+
+@keyframes ui-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-control: 0ms;
+    --motion-state: 0ms;
+  }
+}

@@ -1,5 +1,5 @@
 # KarirKu — Spesifikasi Desain v1.1
-Arah disetujui: Editorial Green × Monochrome Minimal (Quiet Professionalism). Detail angka, wordmark dan copy di bawah adalah baseline usulan untuk konfirmasi K-000; tidak ada aset logo final. Scope produk mengikuti PRD, bukan tambahan fitur dari mockup.
+Arah dan baseline visual disetujui pada K-000: Editorial Green × Monochrome Minimal (Quiet Professionalism), termasuk ukuran, wordmark dan copy di bawah. Aset logo final belum tersedia. Scope produk mengikuti PRD, bukan tambahan fitur dari mockup.
 
 ## D1. Identitas dan token website
 Wordmark `karirku.` lowercase; karakter tenang, profesional, ramah. Light-first, dark mode ditunda. Sekitar 80% netral, 15% hijau dan 5% aksen sebagai pedoman visual, bukan ukuran matematis wajib.
@@ -55,6 +55,8 @@ Semua bagian data didukung; bagian kosong tidak tampil. Urutan default berdasark
 | Mustard | #9B7025 | #F7EED9 |
 | Slate Blue | #486581 | #E5EDF4 |
 Default Nordic forest, Executive navy, Horizon sage, Studio terracotta. HEX enam digit dengan color picker, validasi kontras; warna aksen tidak otomatis menjadi warna seluruh teks. Untuk warna custom gunakan latar putih/netral atau turunan terang yang teruji. Classic/Graduate monokrom tetap, tanpa pilihan warna. Font usulan Inter, Noto Sans, Noto Serif, Liberation Sans; verifikasi lisensi dan embedding sebelum mengunci. Ukuran body 10/11/12 pt, line spacing 1.15/1.35/1.5, margin 12/16/20 mm, A4 210×297 mm. Default tengah. Ukuran heading relatif konsisten, jangan mengecilkan teks otomatis agar muat satu halaman. Foto lokal dapat disembunyikan/dihapus, area kosong runtuh jika tanpa foto. Tidak menggunakan grafik skill atau ikon sebagai pengganti informasi kontak. Jangan tampilkan fitur yang belum bekerja.
+
+Gunakan Mustard sebagai aksen visual dan pilih teks gelap yang mencapai kontras minimal 4,5:1 pada latar yang dipakai.
 
 ## D7. State, copy dan aksesibilitas
 Empty state menjelaskan tindakan berikutnya, mis. “Belum ada pengalaman” + “Tambah pengalaman”. Status simpan: menyimpan, tersimpan di perangkat, gagal menyimpan; jangan klaim berhasil sebelum operasi sukses. Preview mempertahankan hasil sebelumnya saat loading, tampilkan error dan coba lagi. Download: persiapan, berhasil membuat PDF, gagal; jangan klaim file tersimpan jika browser hanya memulai unduhan. Reset dialog konfirmasi eksplisit, fokus kembali ke pemicu, aksi destruktif jelas. Privasi: isi CV disimpan di browser, dapat hilang bila storage dihapus; perangkat bersama perlu perhatian. Bahasa Indonesia natural dan konsisten, data CV boleh bahasa pengguna.

@@ -1,6 +1,6 @@
 # KarirKu — Struktur Rincian Pekerjaan (WBS)
 
-Acuan: PRD v1.1. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan pelaksanaan atau status tugas. ID kebutuhan mengacu pada PRD bagian 7.1; nomor bagian mencakup kebutuhan lintas fitur. TASKS.md adalah catatan pelaksanaan. Perubahan acuan memerlukan persetujuan pemilik.
+Acuan: PRD v1.1. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan pelaksanaan atau status tugas. ID kebutuhan mengacu pada PRD bagian 7; nomor bagian mencakup kebutuhan lintas fitur. TASKS.md adalah catatan pelaksanaan. Perubahan acuan memerlukan persetujuan pemilik.
 
 | WBS | Hasil pekerjaan | Rujukan PRD |
 |---|---|---|
@@ -11,7 +11,7 @@ Acuan: PRD v1.1. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan p
 | 2.0 | Website publik | 8.1, 8.2, 10 |
 | 2.1 | Halaman utama dan alur awal pengguna | F-001 |
 | 2.2 | Galeri template dan halaman detail | F-002 |
-| 2.3 | Tentang, FAQ, panduan, privasi dan ketentuan | 10, 12.3 |
+| 2.3 | Tentang, FAQ, panduan, privasi dan ketentuan | 10, 12 |
 | 3.0 | Fondasi data CV | 14 |
 | 3.1 | Model data tervalidasi dan independen dari template | F-004–F-010, 14 |
 | 3.2 | State CV dan aksi pengelolaan | F-003 |
@@ -43,14 +43,14 @@ Acuan: PRD v1.1. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan p
 | 7.0 | Penjaminan kualitas | 11, 12, 22 |
 | 7.1 | Verifikasi unit dan integrasi | 12, 22 |
 | 7.2 | Alur pengguna menyeluruh (end-to-end) | 9, 22 |
-| 7.3 | Responsivitas, aksesibilitas dan kompatibilitas | F-014, 11, 12.4 |
-| 7.4 | Verifikasi keamanan dan privasi | 12.2, 12.3 |
-| 8.0 | Kemudahan ditemukan dan performa | 12.1, 16 |
+| 7.3 | Responsivitas, aksesibilitas dan kompatibilitas | F-014, 11, 12 |
+| 7.4 | Verifikasi keamanan dan privasi | 12 |
+| 8.0 | Kemudahan ditemukan dan performa | 12, 16 |
 | 8.1 | Metadata SEO, sitemap dan kontrol pengindeksan | 16 |
-| 8.2 | Pengukuran dan optimasi performa | 12.1 |
+| 8.2 | Pengukuran dan optimasi performa | 12 |
 | 9.0 | Rilis publik | 17, 18, 22 |
-| 9.1 | Container yang dapat direproduksi dan CI | 13.3 |
-| 9.2 | Deployment, HTTPS dan rollback | 13.3, 22 |
+| 9.1 | Container yang dapat direproduksi dan CI | 13–14 |
+| 9.2 | Deployment, HTTPS dan rollback | 13–14, 22 |
 | 9.3 | Monitoring, umpan balik dan verifikasi rilis | 18, 22 |
 
 ## Scope yang ditunda
