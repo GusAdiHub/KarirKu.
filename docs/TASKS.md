@@ -10,8 +10,8 @@ Audit K-000 sampai penyimpanan lokal K-006 selesai. Sumber: PRD v1.1, WBS.md, TE
 - K-039 selesai. Keempat font PDF lokal, penyematan, dan preferensi per template terverifikasi.
 - K-021 selesai. Pergantian template ke Graduate, pemulihan draf, dan unduhan aktual telah diverifikasi di Chromium.
 - K-036, K-037, K-038, dan K-040 sudah terverifikasi di Chromium pada editor.
-- K-027, K-028, K-030, dan K-031 selesai. Versi minimum K-029 sudah disetujui dan Edge lulus. Pemilik mengarahkan K-032 sebagai prioritas saat ini dan menunda kelanjutan K-029 sampai Safari asli serta perangkat fisik Android dan iOS tersedia.
-- Pengukuran K-032 selesai. K-033 lulus CI lokal dengan instalasi bersih dari lockfile dan uji NGINX di Mac. Pemilik menunda verifikasi Docker sampai VM server siap. Penyedia CI eksternal masih menunggu konfirmasi.
+- K-027, K-028, K-029, K-030, dan K-031 selesai. Pemilik menyetujui pengujian di browser desktop dan emulasi mobile sebagai kriteria penerimaan K-029 untuk MVP. K-034 masih menunggu K-033 dan izin rilis.
+- Pengukuran K-032 selesai. Konfigurasi Compose dan build produksi K-033 lulus verifikasi lokal untuk target Ubuntu VM. Build image dan uji container menunggu verifikasi pada Docker oleh pemilik. Penyedia CI eksternal masih menunggu konfirmasi.
 - Status: TODO (belum dikerjakan), IN_PROGRESS (sedang dikerjakan), BLOCKED (terhambat), DONE (selesai), DEFERRED (ditunda).
 - Dependensi adalah ID tugas; tugas hanya boleh dimulai setelah dependensi DONE dan pemilik mengizinkan. Tugas yang bergantung pada desain membutuhkan DESIGN.md yang disetujui. Pengujian bagian dari setiap tugas implementasi, bukan ditunda sampai QA.
 
@@ -49,7 +49,7 @@ Setiap baris menentukan scope dan kriteria penerimaan yang dapat diamati. ID keb
 | K-026 | 6.3 / 8.13,15 | K-025 | Ekstrak teks dari PDF unduhan; verifikasi urutan baca, tautan aman dan kesesuaian visual pratinjau/ekspor pada Classic sebagai gerbang awal. Catat alat/hasil aktual; tanpa jaminan ATS. | DONE |
 | K-027 | 7.1 / 12,22 | K-026,K-007,K-008,K-009,K-041 | Tinjau cakupan tes unit/integrasi, regresi dan alur error; lint/typecheck/test/build lulus. | DONE |
 | K-028 | 7.2 / 9,22 | K-027 | Uji E2E membuat, mengedit, reload, mengganti template, reset dan ekspor tanpa login; uji alur melanjutkan draf dan pratinjau galeri aktual. | DONE |
-| K-029 | 7.3 / F-014,11,12 | K-028 | Uji layout desktop/mobile, keyboard/fokus/label/kontras dan browser target; catat cakupan perangkat fisik dibanding emulasi. | BLOCKED |
+| K-029 | 7.3 / F-014,11,12 | K-028 | Verifikasi layout desktop dan aksesibilitas (keyboard, fokus, label, kontras). Jalankan skenario lintas browser di Chrome/Chromium, Edge, Firefox, dan WebKit. Uji layout dan interaksi mobile dengan emulasi Android di Chromium dan iOS di WebKit. Catat versi browser dan profil emulasi yang dipakai. | DONE |
 | K-030 | 7.4 / 12 | K-028 | Periksa jaringan/log dengan CV sintetis; tidak ada isi CV keluar dari browser; periksa XSS, URL tidak aman, dependensi, penghapusan storage dan CSP. | DONE |
 | K-031 | 8.1 / 16 | K-007,K-008,K-009,K-010 | Implementasikan metadata, canonical, OG, sitemap dan robots; editor noindex dan tidak ada data pribadi pada halaman terindeks. | DONE |
 | K-032 | 8.2 / 12 | K-041,K-031 | Ukur target performa PRD, optimalkan hambatan performa, catat perangkat/metode dan target yang belum tercapai; jangan mengarang metrik lapangan. | DONE |
@@ -73,7 +73,7 @@ Jangan menggunakan placeholder sebagai fitur yang dianggap selesai.
 | B-003 | Instalasi bersih dan skrip inti terverifikasi pada K-001. | K-002 memverifikasi React PDF 4.9.2 di Chromium dan kelayakan ekspor statis prototipe. Verifikasi enam template dan matriks browser berada di tugas lanjutan. |
 | B-004 | Prioritas diperbarui v1.1. | F-015–017 dan F-019–021 masuk MVP; F-018 ditunda. |
 | B-005 | Domain deployment, VM, port, akses dan CI belum diverifikasi. | Periksa dan peroleh izin sebelum deployment produksi. |
-| B-006 | Akses Safari asli serta perangkat fisik Android dan iOS untuk K-029 belum tersedia. | Versi minimum browser dan baseline K-032 sudah disetujui. Lanjutkan K-029 ketika perangkat tersedia. |
+| B-006 | Akses Safari asli serta perangkat fisik Android dan iOS untuk K-029 belum tersedia. | Diselesaikan melalui persetujuan pemilik untuk memakai browser desktop dan emulasi mobile sebagai dasar penerimaan K-029 pada MVP. |
 
 Pada 2026-12-03 pemilik menyetujui sinkronisasi cakupan v1.1. Pada penutupan K-000 di tanggal yang sama, pemilik menyetujui fondasi stack, baseline visual dengan penanganan Mustard, dan penyelarasan dokumen. Node.js 26 LTS dan npm dipilih untuk mendukung fondasi yang dapat direproduksi. TypeScript 6.0.x mengikuti rentang yang dideklarasikan konfigurasi ESLint Next.js. Periksa keputusan terbuka di TECHNICAL T10 sebelum memulai tugas terdampak.
 
@@ -329,7 +329,7 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - Seluruh 44 tes Playwright lulus (kode 0, 28,7 detik) terhadap build statis terbaru pada loopback, menggunakan Chrome for Testing 159.0.8154.6. Cakupan meliputi pembuatan dan suntingan CV tanpa login, autosave dan reload IndexedDB, CTA **Lanjutkan draf** dari beranda, enam template yang mempertahankan draf, reset dengan konfirmasi, serta unduhan PDF aktual.
 - Enam gambar galeri dan contoh PDF diperiksa. Pengujian mencocokkan byte PDF unduhan dengan pratinjau dan memeriksa teks serta urutan baca dengan PDFKit pada contoh yang dicakup tes. Matriks lintas browser berada di K-029.
 
-### K-029 · BLOCKED
+### K-029 · DONE
 
 - Chrome for Testing 159.0.8154.6 pada Mac menjalankan tes desktop dan viewport 320–1440 px. Cakupan meliputi navigasi keyboard, label dan fokus form, dialog dan accordion, kontras token, preferensi pengurangan gerak, dan mode editor pada lebar layar berbeda.
 - Pemeriksaan langsung pada editor lebar 320 dan 1440 px lulus (kode 0). Perpindahan fokus lewat Tab mempertahankan cincin fokus 2 px yang terlihat, dan kontrol nama dapat ditemukan berdasarkan label aksesibelnya.
@@ -339,7 +339,7 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - Tes `e2e/editor-mobile-touch.spec.ts` lulus pada emulasi Chromium dan WebKit (kode 0, dua skenario dalam 2,3 detik). Kontrol sentuh memindahkan panel, mengunduh PDF dengan nama yang diharapkan, serta menghapus draf sampai tetap kosong setelah reload. Lint dan Prettier untuk tes baru, serta pemeriksaan tipe pada salinan bersih di dalam KarirKu, lulus.
 - Seluruh 46 tes Chromium lulus setelah penambahan tes sentuh (kode 0, 29,1 detik). Pemeriksaan ukuran teks 200% pada viewport 768 px lulus di Chromium, Firefox, dan WebKit. Beranda, galeri, panduan, serta editor tidak meluber secara horizontal. Form tetap dapat disimpan dan tombol unduh tersedia. Pembesaran disimulasikan dengan mengubah ukuran font akar.
 - Microsoft Edge 158.0.4370.61 ARM64 lulus 18 tes Playwright (kode 0, 11,9 detik), termasuk layout desktop/mobile, keyboard dan fokus, kontras, galeri, penyimpanan draf, serta unduhan PDF. Paket Intel sempat gagal dijalankan di Mac ini. Paket universal diverifikasi dengan SHA-256 dan tanda tangan Microsoft, lalu diekstrak dan dijalankan dari cache lokal KarirKu.
-- Pemilik membatasi pengujian pada browser yang berada di folder KarirKu. Safari bawaan macOS berada di luar cakupan sesi ini. Pengujian Android/iOS fisik masih menunggu konfirmasi akses perangkat.
+- Pemilik menetapkan bahwa pengujian browser desktop dan emulasi mobile cukup untuk menutup K-029 pada MVP. Hasil tes yang tercatat memenuhi kriteria tersebut. Penutupan memakai bukti yang sudah ada tanpa menjalankan ulang tes.
 - Pengujian singkat lanjutan memakai Chromium dan WebKit yang sudah tersedia di KarirKu. Playwright lulus enam skenario (kode 0, 5,3 detik) pada ekspor statis lokal dengan kandidat CSP. Beranda, pemulihan draf dari IndexedDB, dan kecocokan byte PDF unduhan dengan pratinjau lulus di kedua browser. Build Docker K-033 tidak termasuk dalam pengujian ini.
 
 ### K-030 · DONE
@@ -381,6 +381,10 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - Tahap build diulang di macOS dengan kumpulan berkas aplikasi dari instruksi `COPY` tahap build Dockerfile dan `package-lock.json` asli. Instalasi bersih, build statis, dan pembuatan peta CSP lulus. Dengan origin sintetis `https://karirku.example`, 13 halaman publik memiliki canonical dan Open Graph yang sesuai dengan sitemap, serta editor tetap `noindex`. Ekspor berisi 144 berkas, termasuk 18 HTML dengan hash CSP yang sesuai untuk 148 skrip inline. Pemeriksaan pola kredensial yang sama tidak menemukan temuan.
 - Hasil build tersebut lulus uji HTTP NGINX melalui soket Unix dan uji Chromium. Sebanyak 14 rute menyajikan CSP yang benar, draf sintetis pulih setelah muat ulang, dan byte unduhan PDF cocok dengan pratinjau tanpa pelanggaran CSP pada alur yang diuji. Log build, HTTP, dan pemeriksaan ekspor berada di `test-results/k033/builder-inputs.vYUb0t/`. Tahap ini dijalankan langsung dengan Node di Mac. Lingkungan Linux dan runtime container masih menunggu VM.
 - Pemilik menetapkan verifikasi Docker dilakukan nanti di VM server. Build image, pemeriksaan isi image, uji runtime, dan pemeriksaan header dari container menunggu kesiapan serta izin akses uji di VM. Registry Docker Hub telah mengembalikan manifest kedua tag dasar untuk `linux/amd64` dan `linux/arm64`. CI eksternal menunggu remote dan penyedia yang dikonfirmasi. K-034 memerlukan prasyarat dan izin rilis terpisah.
+- Persiapan Ubuntu VM memakai satu layanan Compose `karirku-web`. Port host `127.0.0.1:3001` mengarah ke NGINX non-root di port container 3000. Restart memakai `unless-stopped`, dengan batas runtime 1 vCPU, 256 MiB, dan rotasi log. Build multi-stage tetap memakai ekspor Next.js statis dan peta CSP HTML yang sudah disetujui. Runtime berisi NGINX dan artefak statis.
+- Docker Compose v5.8.1 lulus `config --quiet`. Keluaran `config --format json` mengonfirmasi pemetaan loopback, restart, batas resource, tag image, dan argumen build. Instalasi bersih `npm ci --offline --no-audit --no-fund` dari cache lokal dan build produksi dari berkas tahap build Dockerfile lulus di macOS. Pemeriksaan tipe dari build, lint, 89 tes unit, Prettier untuk berkas terkait, dan `git diff --check` lulus.
+- Build menghasilkan 144 berkas ekspor. Hash 148 skrip inline cocok dengan CSP untuk 18 berkas HTML. Pemeriksaan pola kredensial pada ekspor tidak menemukan temuan. Canonical dan sitemap memakai origin sintetis. NGINX lokal melalui soket Unix lulus uji sintaks dan `scripts/verify-container-http.mjs`, termasuk health check, rute, CSP, noindex editor, dan cache aset.
+- Workspace tidak memiliki daemon Docker. Build image, pemeriksaan isi image, dan uji runtime Compose di Linux belum berjalan. Pemilik dapat melakukan verifikasi privat tanpa memberikan akses VM. K-034 menunggu K-033 dan izin rilis.
 
 Gunakan format ini untuk setiap tugas yang dikerjakan:
 ```text

@@ -32,6 +32,32 @@ sudah disetujui, tanpa path. Build memakai origin itu untuk canonical, Open
 Graph, dan sitemap. Build tanpa origin menandai halaman publik sebagai
 `noindex`. Editor selalu menggunakan `noindex, nofollow`.
 
+## Deployment dengan Docker
+
+Docker membuat ekspor statis Next.js dan menyajikannya dengan NGINX non-root.
+Compose menjalankan `karirku-web` dengan restart `unless-stopped`, batas
+runtime 1 vCPU dan 256 MiB, serta rotasi log. Port 3000 di container dipetakan
+ke `127.0.0.1:3001` di Ubuntu.
+
+Untuk menguji secara privat di VM, jalankan perintah berikut sebelum rute
+publik Cloudflare Tunnel diarahkan ke layanan ini.
+
+```sh
+docker compose config --quiet
+docker compose build web
+docker compose up -d --wait --no-build web
+curl --fail http://127.0.0.1:3001/healthz
+```
+
+Jika Node.js tersedia di VM, jalankan `node scripts/verify-container-http.mjs`
+untuk memeriksa health check, rute, CSP, dan cache aset.
+
+Sebelum build publik, atur `KARIRKU_SITE_ORIGIN` ke origin HTTPS yang
+disetujui. `KARIRKU_IMAGE_TAG` dapat diisi dengan tag rilis yang unik agar
+image sebelumnya tetap tersedia untuk rollback. Setelah build dan pemeriksaan
+lulus, gunakan `http://127.0.0.1:3001` sebagai origin pada Cloudflare Tunnel
+yang berjalan di VM.
+
 ## Prototipe PDF K-002
 
 Setelah server pengembangan berjalan, buka `http://127.0.0.1:3000/prototipe-pdf`. Gunakan data sintetis panjang untuk mencoba PDF multihalaman atau data minimal untuk memeriksa penggantian pratinjau. Tombol **Unduh PDF** memakai blob yang sama dengan pratinjau. Geist Regular hanya digunakan sebagai font uji. Lisensinya tersedia di [Geist-OFL.txt](public/prototipe-pdf/Geist-OFL.txt).

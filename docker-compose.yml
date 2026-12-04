@@ -1,0 +1,18 @@
+services:
+  web:
+    image: karirku-web:${KARIRKU_IMAGE_TAG:-local}
+    build:
+      context: .
+      args:
+        KARIRKU_SITE_ORIGIN: ${KARIRKU_SITE_ORIGIN:-}
+    container_name: karirku-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
+    cpus: 1.0
+    mem_limit: 256m
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import http from "node:http";
 import https from "node:https";
 
-const [, , address = "http://127.0.0.1:8080", socketPath] = process.argv;
+const [, , address = "http://127.0.0.1:3001", socketPath] = process.argv;
 const origin = new URL(address);
 assert(
   ["http:", "https:"].includes(origin.protocol) &&
