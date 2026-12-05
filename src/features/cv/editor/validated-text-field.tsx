@@ -9,6 +9,7 @@ type Props = Pick<
 > & {
   schema: ZodType<string | undefined>;
   savedValue: string;
+  datePicker?: boolean;
   onValidChange: (value: string) => void;
 };
 
@@ -16,6 +17,7 @@ export function ValidatedTextField({
   schema,
   savedValue,
   onValidChange,
+  datePicker = false,
   id,
   ...props
 }: Props) {
@@ -37,6 +39,28 @@ export function ValidatedTextField({
       id={id}
       autoComplete="off"
       value={input ?? savedValue}
+      inputAside={
+        datePicker && (
+          <input
+            type="date"
+            aria-label={`Kalender ${props.label.toLowerCase()}`}
+            className="ui-input w-32 shrink-0 px-2 text-small"
+            min="0001-01-01"
+            max="9999-12-31"
+            value={savedValue.length === 10 ? savedValue : ""}
+            onChange={(event) => {
+              const date = event.currentTarget;
+              if (
+                !date.validity.valid ||
+                (!date.value && savedValue.length !== 10)
+              )
+                return;
+              setInput(null);
+              onValidChange(date.value);
+            }}
+          />
+        )
+      }
       error={error ? `${error} Perubahan ini belum disimpan.` : undefined}
       onChange={(event) => {
         const value = event.target.value;

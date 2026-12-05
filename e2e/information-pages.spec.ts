@@ -7,6 +7,12 @@ test("halaman informasi terhubung lewat footer dan FAQ dapat dibuka dengan keybo
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   const footer = page.getByRole("navigation", { name: "Informasi KarirKu" });
+  const feedback = footer.getByRole("link", { name: "Umpan balik (GitHub)" });
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute(
+    "href",
+    "https://github.com/GusAdiHub/KarirKu./issues",
+  );
 
   for (const [label, path, heading] of [
     ["Tentang", "about", "Tentang KarirKu"],

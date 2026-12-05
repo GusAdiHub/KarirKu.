@@ -1,17 +1,10 @@
-import { experienceSchema, type Resume } from "../model/resume";
+import { experienceSchema, isInternship, type Resume } from "../model/resume";
 import type { ResumeAction } from "../store/resume-reducer";
 import { AchievementField } from "./achievement-field";
 import { EntrySection } from "./entry-section";
 import { ValidatedTextField } from "./validated-text-field";
 
-const dateHint = "Isi tahun saja (YYYY) atau tahun dan bulan (YYYY-MM).";
-const fields = [
-  { key: "company", label: "Perusahaan" },
-  { key: "title", label: "Jabatan" },
-  { key: "employmentType", label: "Jenis kerja" },
-  { key: "location", label: "Lokasi" },
-  { key: "startDate", label: "Tanggal mulai kerja", hint: dateHint },
-] as const;
+const dateHint = "Isi YYYY-MM-DD, YYYY-MM, atau YYYY.";
 
 export function ExperienceFields({
   entries,
@@ -20,6 +13,15 @@ export function ExperienceFields({
   entries: Resume["experience"];
   dispatch: (action: ResumeAction) => void;
 }) {
+  function addExperience(id: string, employmentType?: string) {
+    dispatch({
+      type: "addEntry",
+      collection: "experience",
+      entry: { id, employmentType },
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
   return (
     <EntrySection
       sectionId="experience"
@@ -28,14 +30,11 @@ export function ExperienceFields({
       firstField="company"
       entries={entries}
       entryTitle={(entry) => entry.company?.trim() || entry.title}
-      onAdd={(id) =>
-        dispatch({
-          type: "addEntry",
-          collection: "experience",
-          entry: { id },
-          updatedAt: new Date().toISOString(),
-        })
-      }
+      onAdd={addExperience}
+      alternateAdd={{
+        label: "Tambah magang",
+        onAdd: (id) => addExperience(id, "Magang"),
+      }}
       onRemove={(id) =>
         dispatch({
           type: "removeEntry",
@@ -46,6 +45,21 @@ export function ExperienceFields({
       }
     >
       {(entry, panelId) => {
+        const internship = isInternship(entry.employmentType);
+        const fields = [
+          {
+            key: "company",
+            label: internship ? "Perusahaan atau instansi" : "Perusahaan",
+          },
+          { key: "title", label: internship ? "Peran magang" : "Jabatan" },
+          { key: "employmentType", label: "Jenis kerja" },
+          { key: "location", label: "Lokasi" },
+          {
+            key: "startDate",
+            label: internship ? "Tanggal mulai magang" : "Tanggal mulai kerja",
+            hint: dateHint,
+          },
+        ] as const;
         function update(fields: Partial<Omit<typeof entry, "id">>) {
           dispatch({
             type: "updateEntry",
@@ -63,6 +77,7 @@ export function ExperienceFields({
                 id={`${panelId}-${field.key}`}
                 label={field.label}
                 hint={"hint" in field ? field.hint : undefined}
+                datePicker={internship && field.key === "startDate"}
                 schema={experienceSchema.shape[field.key]}
                 savedValue={entry[field.key] ?? ""}
                 onValidChange={(value) => update({ [field.key]: value })}
@@ -75,24 +90,27 @@ export function ExperienceFields({
                 checked={entry.current}
                 onChange={(event) => update({ current: event.target.checked })}
               />
-              Masih bekerja di sini
+              {internship ? "Masih magang di sini" : "Masih bekerja di sini"}
             </label>
-            <div hidden={entry.current}>
+            {!entry.current && (
               <ValidatedTextField
                 id={`${panelId}-endDate`}
-                label="Tanggal akhir kerja"
+                label={
+                  internship ? "Tanggal selesai magang" : "Tanggal akhir kerja"
+                }
                 hint={dateHint}
+                datePicker={internship}
                 schema={experienceSchema.shape.endDate}
                 savedValue={entry.endDate ?? ""}
                 onValidChange={(value) => update({ endDate: value })}
               />
-            </div>
+            )}
             <div className="grid min-w-0 gap-2">
               <label
                 htmlFor={`${panelId}-description`}
                 className="text-small font-semibold"
               >
-                Deskripsi pekerjaan
+                {internship ? "Deskripsi magang" : "Deskripsi pekerjaan"}
               </label>
               <textarea
                 id={`${panelId}-description`}

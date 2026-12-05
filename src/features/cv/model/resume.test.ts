@@ -122,6 +122,25 @@ test("setiap tanggal mempertahankan tahun dan bulan sesuai isian saat draf dimua
   expect(loaded).toMatchObject(dates);
 });
 
+test("tanggal lengkap pengalaman menjaga ketelitian dan menolak hari yang tidak valid", () => {
+  const experience = [
+    { id: "magang-uji", startDate: "2024-02-29", endDate: "2024-04-30" },
+  ];
+  const draft = resumeSchema.parse({ ...metadata, experience });
+  expect(resumeSchema.parse(JSON.parse(JSON.stringify(draft)))).toMatchObject({
+    experience,
+  });
+
+  for (const startDate of ["2025-02-29", "2024-04-31", "0000-01-01"]) {
+    expect(
+      resumeSchema.safeParse({
+        ...metadata,
+        experience: [{ ...experience[0], startDate }],
+      }).success,
+    ).toBe(false);
+  }
+});
+
 test.each(["0000", "0000-01", "025", "05", "2025-", "2025-2", "2025-00"])(
   "menolak tanggal di luar format tahun atau tahun-bulan (%s)",
   (issueDate) => {

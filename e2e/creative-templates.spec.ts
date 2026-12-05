@@ -30,7 +30,15 @@ async function previewBytes(page: Page, source: string) {
   return Buffer.from(bytes);
 }
 
-for (const template of ["Horizon", "Studio"] as const) {
+for (const [template, nameColor, headingColor] of [
+  ["Horizon", "#171717", "#536B52"],
+  ["Metro", "#171717", "#126B69"],
+  ["Harbor", "#171717", "#15334C"],
+  ["Studio", "#171717", "#A45138"],
+  ["Pop", "#FFFFFF", "#171717"],
+  ["Collage", "#171717", "#171717"],
+  ["Gallery", "#171717", "#153D59"],
+] as const) {
   test(`${template} mengunduh draf panjang tanpa foto dengan isi yang utuh`, async ({
     page,
   }, testInfo) => {
@@ -55,6 +63,12 @@ for (const template of ["Horizon", "Studio"] as const) {
     await page
       .getByRole("textbox", { name: "Deskripsi pekerjaan", exact: true })
       .fill(paragraphs.join("\n\n"));
+    await page
+      .getByRole("button", { name: "Tambah magang", exact: true })
+      .click();
+    await page
+      .getByRole("textbox", { name: "Peran magang", exact: true })
+      .fill("Peran Magang Sintetis");
     await chooseTemplate(page, template);
 
     const preview = page.getByTitle(`Pratinjau PDF CV ${template}`);
@@ -87,17 +101,18 @@ for (const template of ["Horizon", "Studio"] as const) {
         filename,
         minPages: 2,
         firstPageColors: {
-          [name]: "#171717",
-          Ringkasan: template === "Horizon" ? "#536B52" : "#A45138",
+          [name]: nameColor,
+          Ringkasan: headingColor,
         },
         readingOrder: [
-          name,
-          portfolio,
+          ...(template === "Harbor" ? [portfolio, name] : [name, portfolio]),
           "Ringkasan",
           summary,
           "Pengalaman Kerja",
           "Peran Sintetis",
           ...paragraphs,
+          "Pengalaman Magang",
+          "Peran Magang Sintetis",
         ],
         links: [portfolio],
         excludedText: ["Sertifikasi"],
@@ -121,7 +136,7 @@ for (const template of ["Horizon", "Studio"] as const) {
 
 test("foto dinormalisasi dan disimpan di perangkat, terlihat sesuai preferensi, lalu bisa dihapus", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/builder");
   const localOrigin = new URL(page.url()).origin;
@@ -239,10 +254,33 @@ test("foto dinormalisasi dan disimpan di perangkat, terlihat sesuai preferensi, 
   await expect.poll(imageInPreview).toBe(true);
   await visibility.uncheck();
   await expect.poll(imageInPreview).toBe(false);
-  await chooseTemplate(page, "Studio");
-  await page.getByTitle("Pratinjau PDF CV Studio").waitFor();
-  await expect.poll(imageInPreview).toBe(true);
+  for (const template of ["Studio", "Pop", "Collage", "Gallery", "Harbor"]) {
+    await chooseTemplate(page, template);
+    await page.getByTitle(`Pratinjau PDF CV ${template}`).waitFor();
+    await expect.poll(imageInPreview).toBe(true);
+  }
+  const downloadLink = page.getByRole("link", {
+    name: "Unduh PDF",
+    exact: true,
+  });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    downloadLink.click(),
+  ]);
+  const photoPdf = testInfo.outputPath(filename);
+  await download.saveAs(photoPdf);
+  expect((await readFile(photoPdf)).toString("latin1")).toContain(
+    "/Subtype /Image",
+  );
+
   await appearance.click();
+  await visibility.uncheck();
+  await expect.poll(imageInPreview).toBe(false);
+  await page.reload();
+  await appearance.click();
+  await expect(visibility).not.toBeChecked();
+  await visibility.check();
+  await expect.poll(imageInPreview).toBe(true);
   await page.getByRole("button", { name: "Hapus foto", exact: true }).click();
   await expect(saved).toHaveText("Tersimpan di perangkat");
   await expect.poll(imageInPreview).toBe(false);

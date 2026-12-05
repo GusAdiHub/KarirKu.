@@ -8,8 +8,8 @@ Gunakan Node.js 26.13.0 dan npm 11.20.0, sesuai versi yang tercatat di `.nvmrc` 
 
 Jalankan `npm run dev` dan buka `http://127.0.0.1:3000`. Server pengembangan mendengarkan di alamat loopback lokal. Skrip pengembangan dan build menggunakan Webpack bawaan Next.js.
 
-- Buka `/templates` untuk melihat enam template dan PDF contoh. Memilih template dari galeri mempertahankan isi draf yang ada.
-- Buka `/builder` untuk membuat, mengedit, dan mengunduh CV. Panel **Tampilan** mengatur font dan ukuran dokumen. Horizon dan Studio juga mendukung foto opsional.
+- Buka `/templates` untuk melihat sebelas template dan PDF contoh. Memilih template dari galeri mempertahankan isi draf yang ada.
+- Buka `/builder` untuk membuat, mengedit, dan mengunduh CV. Panel **Tampilan** mengatur font dan ukuran dokumen. Horizon, Harbor, dan keempat template Kreatif mendukung foto opsional.
 
 ## Pemeriksaan
 
@@ -52,11 +52,46 @@ curl --fail http://127.0.0.1:3001/healthz
 Jika Node.js tersedia di VM, jalankan `node scripts/verify-container-http.mjs`
 untuk memeriksa health check, rute, CSP, dan cache aset.
 
+NGINX mengirim `Cache-Control: no-transform` pada halaman agar proxy
+mempertahankan HTML dan hash CSP. Setelah perubahan masuk ke GitHub, CI
+menjalankan `npm run ci` dan uji container Linux. Workflow Uptime memeriksa
+`/healthz` publik setiap 30 menit dan mencatat hasilnya di tab Actions.
+
 Sebelum build publik, atur `KARIRKU_SITE_ORIGIN` ke origin HTTPS yang
 disetujui. `KARIRKU_IMAGE_TAG` dapat diisi dengan tag rilis yang unik agar
 image sebelumnya tetap tersedia untuk rollback. Setelah build dan pemeriksaan
 lulus, gunakan `http://127.0.0.1:3001` sebagai origin pada Cloudflare Tunnel
 yang berjalan di VM.
+
+### Rollback rilis
+
+Sebelum mengganti rilis, simpan image container yang saat ini sehat dengan tag
+baru. Jalankan dari direktori Compose yang dipakai untuk deployment.
+
+```sh
+backup_tag="backup-$(date -u +%Y%m%dT%H%M%SZ)"
+current_image=$(docker container inspect --format '{{.Image}}' karirku-web) &&
+  docker image tag "$current_image" "karirku-web:$backup_tag" &&
+  printf '%s\n' "$backup_tag"
+```
+
+Untuk rollback, isi `rollback_tag` dengan tag image sehat yang ingin
+dipulihkan. Compose memakai image yang sudah tersimpan di VM. Pergantian
+container dapat menyebabkan jeda singkat.
+
+```sh
+rollback_tag="ganti-dengan-tag-backup"
+rollback_image=$(docker image inspect --format '{{.Id}}' "karirku-web:$rollback_tag") &&
+  KARIRKU_IMAGE_TAG="$rollback_tag" docker compose up -d --wait --wait-timeout 120 --no-build --pull never web &&
+  test "$(docker container inspect --format '{{.Image}}' karirku-web)" = "$rollback_image" &&
+  curl --fail http://127.0.0.1:3001/healthz &&
+  curl --fail https://karirku.goesadie.my.id/healthz
+```
+
+Untuk menguji rollback setelah rilis baru, simpan juga tag rilis baru agar
+bisa dijalankan kembali dengan perintah yang sama. Setelah setiap pergantian,
+periksa beranda dan editor pada domain publik. Jika Node.js tersedia, jalankan
+`node scripts/verify-container-http.mjs https://karirku.goesadie.my.id`.
 
 ## Prototipe PDF K-002
 

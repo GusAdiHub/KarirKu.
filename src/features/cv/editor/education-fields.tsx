@@ -7,11 +7,13 @@ const dateHint = "Isi tahun saja (YYYY) atau tahun dan bulan (YYYY-MM).";
 
 const fields = [
   { key: "institution", label: "Institusi" },
-  { key: "degree", label: "Gelar" },
-  { key: "field", label: "Jurusan" },
+  {
+    key: "degree",
+    label: "Jenjang atau gelar",
+    hint: "Misalnya SD, SMP, SMA/SMK, D3, atau S1.",
+  },
+  { key: "field", label: "Jurusan (opsional)" },
   { key: "startDate", label: "Tanggal mulai", hint: dateHint },
-  { key: "endDate", label: "Tanggal lulus", hint: dateHint },
-  { key: "gpa", label: "IPK (opsional)" },
 ] as const;
 
 export function EducationFields({
@@ -26,6 +28,7 @@ export function EducationFields({
       sectionId="education"
       title="Pendidikan"
       entryLabel="pendidikan"
+      inlineMoveButtons
       firstField="institution"
       entries={entries}
       entryTitle={(entry) => entry.institution}
@@ -42,6 +45,15 @@ export function EducationFields({
           type: "removeEntry",
           collection: "education",
           id,
+          updatedAt: new Date().toISOString(),
+        })
+      }
+      onMove={(id, toIndex) =>
+        dispatch({
+          type: "moveEntry",
+          collection: "education",
+          id,
+          toIndex,
           updatedAt: new Date().toISOString(),
         })
       }
@@ -69,6 +81,32 @@ export function EducationFields({
                 onValidChange={(value) => update({ [field.key]: value })}
               />
             ))}
+            <label className="flex min-h-11 items-center gap-2 text-small font-semibold">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={entry.current ?? false}
+                onChange={(event) => update({ current: event.target.checked })}
+              />
+              Masih menempuh pendidikan
+            </label>
+            {!entry.current && (
+              <ValidatedTextField
+                id={`${panelId}-endDate`}
+                label="Tanggal lulus"
+                hint={dateHint}
+                schema={educationSchema.shape.endDate}
+                savedValue={entry.endDate ?? ""}
+                onValidChange={(value) => update({ endDate: value })}
+              />
+            )}
+            <ValidatedTextField
+              id={`${panelId}-gpa`}
+              label="IPK (opsional)"
+              schema={educationSchema.shape.gpa}
+              savedValue={entry.gpa ?? ""}
+              onValidChange={(value) => update({ gpa: value })}
+            />
             <div className="grid min-w-0 gap-2">
               <label
                 htmlFor={`${panelId}-description`}

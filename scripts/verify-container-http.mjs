@@ -46,7 +46,11 @@ function checkHtml(response, path, status = 200) {
   assert.match(response.headers["content-type"] ?? "", /^text\/html\b/, path);
   assert.equal(response.headers["x-content-type-options"], "nosniff", path);
   assert.equal(response.headers["referrer-policy"], "no-referrer", path);
-  assert.equal(response.headers["cache-control"], "no-cache", path);
+  const cacheControl = (response.headers["cache-control"] ?? "")
+    .split(",")
+    .map((directive) => directive.trim().toLowerCase());
+  assert(cacheControl.includes("no-cache"), `${path}: revalidasi cache`);
+  assert(cacheControl.includes("no-transform"), `${path}: larang transformasi`);
   const directives = (response.headers["content-security-policy"] ?? "")
     .split(";")
     .map((directive) => directive.trim());
@@ -64,6 +68,7 @@ function checkHtml(response, path, status = 200) {
       const hash = createHash("sha256").update(script).digest("base64");
       assert(scriptSource.includes(`'sha256-${hash}'`), `${path}: hash CSP`);
     }
+    assert.doesNotMatch(attributes, /static\.cloudflareinsights\.com/i, path);
   }
 }
 

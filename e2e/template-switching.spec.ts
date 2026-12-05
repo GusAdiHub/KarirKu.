@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ channel: "chromium" });
 
-test("enam template menampilkan draf yang sama dan mengekspos pengaturan sesuai dukungan", async ({
+test("sebelas template menampilkan draf yang sama dan mengekspos pengaturan sesuai dukungan", async ({
   page,
 }) => {
   test.setTimeout(75_000);
@@ -31,7 +31,12 @@ test("enam template menampilkan draf yang sama dan mengekspos pengaturan sesuai 
     ["Nordic", true, false],
     ["Executive", true, false],
     ["Horizon", true, true],
+    ["Metro", true, false],
+    ["Harbor", true, true],
     ["Studio", true, true],
+    ["Pop", true, true],
+    ["Collage", true, true],
+    ["Gallery", true, true],
   ] as const) {
     await templates.click();
     await page.getByRole("radio", { name: template, exact: true }).check();
@@ -60,5 +65,5 @@ test("enam template menampilkan draf yang sama dan mengekspos pengaturan sesuai 
   await expect(stored).toHaveText("Tersimpan di perangkat");
   await page.reload();
   await expect(name).toHaveValue("Ayu Fiktif");
-  await expect(page.getByTitle("Pratinjau PDF CV Studio")).toBeVisible();
+  await expect(page.getByTitle("Pratinjau PDF CV Gallery")).toBeVisible();
 });

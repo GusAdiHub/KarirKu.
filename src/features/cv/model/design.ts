@@ -2,11 +2,16 @@ import { z } from "../../../lib/zod";
 
 export const templateIds = [
   "ats-classic",
-  "minimal-professional",
   "fresh-graduate",
+  "minimal-professional",
   "executive",
   "horizon",
+  "metro",
+  "harbor",
   "studio",
+  "pop",
+  "collage",
+  "gallery",
 ] as const;
 
 export const sectionIds = [

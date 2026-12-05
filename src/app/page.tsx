@@ -10,7 +10,7 @@ import { publicMetadata } from "../lib/public-metadata";
 export const metadata = publicMetadata(
   "/",
   "KarirKu | Buat CV Gratis",
-  "Buat CV online dengan enam template gratis. Simpan draf di browser dan unduh PDF tanpa akun atau watermark.",
+  "Buat CV online dengan template ATS, Modern, dan Kreatif gratis. Simpan draf di browser dan unduh PDF tanpa akun atau watermark.",
 );
 
 const primary =
@@ -161,9 +161,7 @@ export default function HomePage() {
             <div className="grid gap-5 md:grid-cols-3">
               {templateExamples
                 .filter(({ id }) =>
-                  ["ats-classic", "minimal-professional", "studio"].includes(
-                    id,
-                  ),
+                  ["ats-classic", "metro", "pop"].includes(id),
                 )
                 .map((example) => (
                   <TemplateCard

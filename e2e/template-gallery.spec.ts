@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("galeri menampilkan enam pratinjau nyata dan menyaring kategori dengan keyboard", async ({
+test("galeri menampilkan sebelas pratinjau nyata dan menyaring kategori dengan keyboard", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -10,7 +10,7 @@ test("galeri menampilkan enam pratinjau nyata dan menyaring kategori dengan keyb
     name: "Daftar template",
     exact: true,
   });
-  await expect(gallery.getByRole("listitem")).toHaveCount(6);
+  await expect(gallery.getByRole("listitem")).toHaveCount(11);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
@@ -46,12 +46,24 @@ test("galeri menampilkan enam pratinjau nyata dan menyaring kategori dengan keyb
   ).toBeChecked();
   await expect(gallery.getByRole("listitem")).toHaveCount(2);
   await page
+    .getByRole("radio", { name: "ATS", exact: true })
+    .press("ArrowRight");
+  await expect(
+    page.getByRole("radio", { name: "Modern", exact: true }),
+  ).toBeChecked();
+  await expect(gallery.getByRole("listitem")).toHaveCount(5);
+  await expect(
+    gallery.getByRole("heading", { name: "Harbor", exact: true }),
+  ).toBeVisible();
+  await page
     .getByRole("radio", { name: "Kreatif", exact: true })
     .press("Space");
-  await expect(gallery.getByRole("listitem")).toHaveCount(1);
-  await expect(
-    gallery.getByRole("heading", { name: "Studio", exact: true }),
-  ).toBeVisible();
+  await expect(gallery.getByRole("listitem")).toHaveCount(4);
+  for (const name of ["Studio", "Pop", "Collage", "Gallery"]) {
+    await expect(
+      gallery.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  }
 });
 
 test("memilih template dari detail galeri menyimpan pilihan dan mempertahankan draf", async ({
@@ -71,18 +83,20 @@ test("memilih template dari detail galeri menyimpan pilihan dan mempertahankan d
 
   await page.goto("/templates");
   await page
-    .getByRole("link", { name: "Detail template Studio", exact: true })
+    .getByRole("link", { name: "Detail template Gallery", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Studio", exact: true }),
+    page.getByRole("heading", { level: 1, name: "Gallery", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Gunakan Studio", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Gunakan Gallery", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/builder\/?$/);
   await expect(title).toHaveValue("Draf galeri sintetis");
   await expect(fullName).toHaveValue("Rani Fiktif");
   await page.getByRole("button", { name: "Template", exact: true }).click();
   await expect(
-    page.getByRole("radio", { name: "Studio", exact: true }),
+    page.getByRole("radio", { name: "Gallery", exact: true }),
   ).toBeChecked();
   await expect(page.getByRole("main").getByRole("status")).toHaveText(
     "Tersimpan di perangkat",
@@ -91,6 +105,6 @@ test("memilih template dari detail galeri menyimpan pilihan dan mempertahankan d
   await expect(fullName).toHaveValue("Rani Fiktif");
   await page.getByRole("button", { name: "Template", exact: true }).click();
   await expect(
-    page.getByRole("radio", { name: "Studio", exact: true }),
+    page.getByRole("radio", { name: "Gallery", exact: true }),
   ).toBeChecked();
 });

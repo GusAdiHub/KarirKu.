@@ -1,6 +1,6 @@
 # KarirKu — Daftar Tugas Pengembangan
 
-Audit K-000 sampai penyimpanan lokal K-006 selesai. Sumber: PRD v1.1, WBS.md, TECHNICAL.md dan DESIGN.md. Ini catatan progres pelaksanaan, hambatan dan verifikasi. ID tugas tetap stabil.
+Catatan progres, hambatan, dan verifikasi mengacu pada PRD, WBS.md, TECHNICAL.md dan DESIGN.md. K-000 sampai K-041 berawal dari PRD v1.1. K-042 mencatat perluasan PRD v1.2, dan K-043 mencatat Harbor pada PRD v1.3. ID tugas tetap stabil.
 
 ## Tugas aktif
 - K-009 selesai. Pemilik meminta pekerjaan dilanjutkan setelah diminta meninjau naskah lima halaman informasi.
@@ -10,8 +10,12 @@ Audit K-000 sampai penyimpanan lokal K-006 selesai. Sumber: PRD v1.1, WBS.md, TE
 - K-039 selesai. Keempat font PDF lokal, penyematan, dan preferensi per template terverifikasi.
 - K-021 selesai. Pergantian template ke Graduate, pemulihan draf, dan unduhan aktual telah diverifikasi di Chromium.
 - K-036, K-037, K-038, dan K-040 sudah terverifikasi di Chromium pada editor.
-- K-027, K-028, K-029, K-030, dan K-031 selesai. Pemilik menyetujui pengujian di browser desktop dan emulasi mobile sebagai kriteria penerimaan K-029 untuk MVP. K-034 masih menunggu K-033 dan izin rilis.
-- Pengukuran K-032 selesai. Konfigurasi Compose dan build produksi K-033 lulus verifikasi lokal untuk target Ubuntu VM. Build image dan uji container menunggu verifikasi pada Docker oleh pemilik. Penyedia CI eksternal masih menunggu konfirmasi.
+- K-027, K-028, K-029, K-030, dan K-031 selesai. Pemilik menyetujui pengujian di browser desktop dan emulasi mobile sebagai kriteria penerimaan K-029 untuk MVP.
+- Pengukuran K-032 selesai. Konfigurasi Compose dan build produksi K-033 lulus verifikasi lokal. Workflow GitHub Actions sudah disiapkan di repo. Bukti build image dan runtime Linux masih menunggu eksekusi di GitHub atau Ubuntu VM.
+- Deployment K-034 aktif. Pemeriksaan HTTPS dan metadata pengindeksan publik lulus setelah pembaruan. Verifikasi rollback masih tertunda.
+- Pemilik mengizinkan K-035 berjalan sambil menunda rollback K-034. Unduhan enam template produksi lulus. Perbaikan untuk injeksi Cloudflare, pemantauan uptime, dan tautan umpan balik sudah disiapkan di repo untuk diverifikasi setelah rilis.
+- K-042 selesai dan terverifikasi lokal. Metro, Pop, Collage, Gallery, dan pembaruan Studio menambah galeri menjadi sepuluh sesuai PRD v1.2. Build produksi publik terbaru masih perlu diterapkan saat rilis.
+- K-043 selesai dan terverifikasi lokal. Harbor menambah pilihan Modern dengan panel biru gelap dan foto opsional sesuai arahan pemilik pada 2026-12-05. Galeri sekarang berisi sebelas template.
 - Status: TODO (belum dikerjakan), IN_PROGRESS (sedang dikerjakan), BLOCKED (terhambat), DONE (selesai), DEFERRED (ditunda).
 - Dependensi adalah ID tugas; tugas hanya boleh dimulai setelah dependensi DONE dan pemilik mengizinkan. Tugas yang bergantung pada desain membutuhkan DESIGN.md yang disetujui. Pengujian bagian dari setiap tugas implementasi, bukan ditunda sampai QA.
 
@@ -32,7 +36,7 @@ Setiap baris menentukan scope dan kriteria penerimaan yang dapat diamati. ID keb
 | K-009 | 2.3 / 10,12 | K-003 | Buat halaman tentang, FAQ, panduan, privasi dan ketentuan; tautan berfungsi, privasi mencerminkan perilaku aktual; pemilik meninjau teks publik sebelum rilis. | DONE |
 | K-010 | 4.1 / F-003,F-014 | K-003,K-006 | Kerangka editor dengan navigasi edit/pratinjau mobile dan status simpan yang akurat; navigasi keyboard berfungsi. | DONE |
 | K-011 | 4.2 / F-004 | K-010 | Hubungkan kolom pribadi dan ringkasan ke state; tangani email/URL tidak valid; kolom opsional tetap opsional. | DONE |
-| K-012 | 4.3 / F-005 | K-010 | Tambah/edit/hapus pendidikan, IPK opsional dan validasi tanggal; beberapa entri mempertahankan ID stabil. | DONE |
+| K-012 | 4.3 / F-005 | K-010 | Tambah/edit/hapus/urutkan pendidikan, IPK opsional dan validasi tanggal; beberapa entri mempertahankan ID stabil. | DONE |
 | K-013 | 4.4 / F-006 | K-010 | Entri kerja/magang, status masih bekerja dan pencapaian; verifikasi beberapa entri dan penanganan tanggal. | DONE |
 | K-014 | 4.5 / F-007 | K-010 | Tambah/edit/hapus entri organisasi; tanggung jawab dan pencapaian tersimpan dengan benar. | DONE |
 | K-015 | 4.6 / F-008 | K-010 | Kategori keterampilan dan tambah/edit/hapus/urutkan; uji state dan validasi. | DONE |
@@ -54,14 +58,16 @@ Setiap baris menentukan scope dan kriteria penerimaan yang dapat diamati. ID keb
 | K-031 | 8.1 / 16 | K-007,K-008,K-009,K-010 | Implementasikan metadata, canonical, OG, sitemap dan robots; editor noindex dan tidak ada data pribadi pada halaman terindeks. | DONE |
 | K-032 | 8.2 / 12 | K-041,K-031 | Ukur target performa PRD, optimalkan hambatan performa, catat perangkat/metode dan target yang belum tercapai; jangan mengarang metrik lapangan. | DONE |
 | K-033 | 9.1 / 13–14 | K-027,K-030,K-032 | Container yang dapat direproduksi dan pemeriksaan CI; container lokal berjalan dengan mode yang disetujui, tidak ada rahasia dalam bundle. T9. | BLOCKED |
-| K-034 | 9.2 / 22 | K-029,K-033 | Dengan persetujuan pemilik, periksa VM target, deploy, verifikasi HTTPS dan rollback; URL publik berfungsi. T9. | TODO |
-| K-035 | 9.3 / 18,22 | K-034 | Verifikasi alur PDF produksi tanpa login, monitoring uptime dan kanal umpan balik; periksa semua syarat selesai PRD; catat kekurangan sebelum menyatakan rilis. | TODO |
+| K-034 | 9.2 / 22 | K-029,K-033 | Dengan persetujuan pemilik, periksa VM target, deploy, verifikasi HTTPS dan rollback; URL publik berfungsi. T9. | IN_PROGRESS |
+| K-035 | 9.3 / 18,22 | K-034 | Verifikasi alur PDF produksi tanpa login, monitoring uptime dan kanal umpan balik; periksa semua syarat selesai PRD; catat kekurangan sebelum menyatakan rilis. | IN_PROGRESS |
 | K-036 | 5.6 / F-002 | K-026 | Executive: header berwarna, single-column, semua data tetap tersedia; uji halaman panjang. | DONE |
 | K-037 | 5.7 / F-002 | K-026 | Horizon: dua kolom, foto opsional; sidebar tidak memotong konten, urutan baca terdokumentasi. | DONE |
 | K-038 | 5.8 / F-002 | K-026 | Studio: layout editorial dan warna ekspresif, foto opsional; uji pagination dan tanpa foto. | DONE |
 | K-039 | 5.9 / F-015–017,F-019,F-021 | K-026 | Terapkan aturan kemampuan template pada pengurutan dan visibilitas dari K-023. Sediakan kontrol sembilan preset, HEX, empat font, tiga ukuran, tiga spacing dan tiga margin sesuai kemampuan. Verifikasi kontras, persistensi dan preview. | DONE |
 | K-040 | 5.9 / F-020 | K-006,K-026 | Foto lokal opsional untuk Horizon/Studio, validasi ukuran/format, hapus dan reset; tidak ada unggahan jaringan. | DONE |
 | K-041 | 6.2,6.3 / F-002,F-011,F-012,F-015–017,F-019–021 | K-020,K-021,K-036,K-037,K-038,K-039,K-040 | Uji enam template, pergantian tanpa kehilangan data, semua preset, batas konfigurasi, foto/tanpa foto, PDF multihalaman dan teks; verifikasi matriks pada TECHNICAL. | DONE |
+| K-042 | 5.10,2.2,6.2,6.3 / F-002,F-011,F-012,F-020 | K-008,K-039,K-040,K-041 | Tambah satu Modern dan tiga Kreatif orisinal, perbarui Studio, sediakan PDF dan pratinjau aktual. Uji sepuluh template, foto opsional, draf lama, konfigurasi dan PDF A4 multihalaman. | DONE |
+| K-043 | 5.11,2.2,6.2,6.3 / F-002,F-011,F-012,F-020 | K-042 | Tambah Harbor dengan nama di kolom utama dan panel kontak, pendidikan, keterampilan, serta foto opsional. Sediakan pratinjau aktual dan verifikasi pengaturan, pergantian template, serta PDF multihalaman. | DONE |
 
 Jangan menggunakan placeholder sebagai fitur yang dianggap selesai.
 
@@ -154,6 +160,8 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - Isian judul memakai aksi K-005 dan sesi IndexedDB K-006. Status simpan diumumkan melalui live region. Pesan kegagalan membedakan penyimpanan tidak tersedia, kuota, draf tidak terbaca, dan perubahan dari tab lain. Editor memuat arahan `noindex, nofollow`.
 - Lint, pemeriksaan tipe, `npm test` (60 tes), Prettier dan build statis lulus. HTML ekspor `/builder` berisi arahan robots serta lima tombol dengan target `aria-controls` yang valid.
 - Pemilik menjalankan `npm run test:e2e -- e2e/editor-workspace.spec.ts` di Terminal proyek. Empat tes Chromium lulus dalam 7,8 detik (exit 0), mencakup navigasi keyboard, enam lebar layar, simpan dan reload judul, serta status dan isi draf saat IndexedDB ditolak.
+- Tindak lanjut sidebar editor. Di produksi, label Template terbelah dan rail keluar dari layar ketika form digulir pada 1024 dan 1440 px. Perbaikan lokal membagi scroll form dan pratinjau pada desktop, mempertahankan rail dan topbar, serta memperjelas pilihan aktif dan meratakan tombol pada mobile. Pengujian Chromium menambah skenario scroll desktop dan memastikan pengurutan bagian dengan seret dan keyboard tetap bekerja.
+- Lint, pemeriksaan tipe, 89 tes unit, dan build statis lulus pada salinan uji tanpa cache dev. Pemindaian Tailwind pada salinan dibatasi ke `src` agar tidak memindai artefak verifikasi. Verifikasi HTTP NGINX lulus. Sebanyak 45 dari 47 skenario Chromium lulus pada putaran pertama. Dua cek aset yang semula melewati proxy uji lulus setelah permintaannya memakai soket Unix NGINX yang sama. Perbaikan sidebar masih lokal.
 
 ### K-011 · DONE
 
@@ -168,10 +176,23 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - `npm test` (60 tes), lint, pemeriksaan tipe, build statis, Prettier dan `git diff --check` lulus. Playwright menemukan dua tes pendidikan dan dua tes regresi data pribadi. Percobaan eksekusi berhenti sebelum Chromium berjalan karena sandbox menolak server lokal (`listen EPERM 127.0.0.1:3100`, exit 1). Verifikasi dari Terminal proyek masih diperlukan.
 - Percobaan Chromium dari Terminal pemilik menghasilkan 3 lulus dan 1 gagal (exit 1). Snapshot menunjukkan panel pertama tertutup saat panel kedua dibuka, tetapi pencarian berdasarkan label mencakup kedua kolom Institusi di DOM. Tes sekarang menargetkan textbox yang tersedia bagi pengguna dan memeriksa panel pertama tertutup serta fokus berpindah ke kolom baru. Lint, pemeriksaan tipe, dan 60 tes unit lulus setelah koreksi. Eksekusi ulang Chromium menunggu Terminal proyek karena percobaan di sandbox masih berhenti pada `listen EPERM`.
 - Pemilik menjalankan ulang `npm run test:e2e -- e2e/education-fields.spec.ts e2e/personal-fields.spec.ts` dari Terminal. Empat tes Chromium lulus dalam 10,4 detik (exit 0), termasuk pengelolaan dua entri, ID setelah reload, penghapusan dan validasi tanggal.
+- Tindak lanjut **Masih kuliah** menyembunyikan tanggal lulus dan menyimpan status per entri. Tanggal lulus valid yang pernah diisi muncul kembali saat opsi dimatikan. Renderer bersama memakai `2023 – Sekarang` jika tahun mulai tersedia atau `Masih kuliah` bila kosong, termasuk di sidebar Harbor. Entri lama tanpa status tetap memakai format sebelumnya.
+- Lint, pemeriksaan tipe, 89 tes unit, dan build statis lulus pada salinan uji dengan pemindaian Tailwind terbatas ke `src`. Enam belas tes Chromium lulus (24,2 detik, kode 0), termasuk pemulihan status setelah reload dan ekstraksi PDF A4 yang memuat kedua label dan mengecualikan tanggal lulus tersembunyi. Bukti di `test-results/k012-masih-kuliah/`. Perubahan masih lokal.
+- Label diperluas menjadi **Jenjang atau gelar**, **Jurusan (opsional)**, dan **Masih menempuh pendidikan** untuk sekolah hingga perguruan tinggi. Penyimpanan memakai kolom draf yang sama. Lint, pemeriksaan tipe, 89 tes unit, build statis dan empat tes Chromium lulus (8,3 detik untuk Chromium). PDFKit membaca jenjang SMA dan S1 pada draf yang sama, termasuk `2023 – Sekarang`. Bukti di `test-results/k012-jenjang/`.
+- Tombol **Naik** dan **Turun** mengurutkan entri pendidikan yang sudah ada melalui aksi `moveEntry` dan kontrol yang dipakai bersama Keterampilan. Fokus mengikuti entri, batas awal/akhir terjaga, dan urutan tersimpan. Lint, pemeriksaan tipe, 89 tes unit, build statis, uji HTTP dan enam tes Chromium lulus. Skenario pendidikan memasukkan universitas lebih dulu, memindahkannya ke bawah dengan keyboard, lalu memverifikasi urutan SD, SMA, universitas setelah muat ulang dan pada PDF. Bukti di `test-results/k012-urutan/`. Perubahan masih lokal.
+- Kontrol urutan Pendidikan sekarang memakai ikon **↑** dan **↓** sejajar nama institusi, dengan label aksesibel yang menjelaskan arah dan entri. Build statis, lint, pemeriksaan tipe, 89 tes unit dan enam tes Chromium lulus (11,1 detik untuk Chromium), termasuk posisi ikon pada layar 360 px, keyboard, autosave, urutan PDF dan regresi Keterampilan. Bukti di `test-results/k012-panah/`. Perubahan masih lokal.
 
 ### K-013 · DONE
 
+- Pratinjau dan PDF membagi isi menjadi **Pengalaman Kerja** dan **Pengalaman Magang**. Bagian yang memiliki isi tampil sesuai urutan kerja lalu magang. Pengaturan **Pengalaman kerja dan magang** di panel Tampilan mengatur posisi dan visibilitas kedua bagian bersama.
+- Lint, pemeriksaan tipe, 90 tes unit, build produksi statis, uji HTTP NGINX, dan 19 tes Chromium lulus. Ekstraksi PDF Classic mencakup draf kerja saja, magang saja, dan keduanya. PDF Horizon, Metro, Harbor, Studio, Pop, Collage, dan Gallery juga diverifikasi untuk pemisahan dan urutan kedua bagian pada CV multihalaman. Bukti di `test-results/k013-bagian-magang/`. Perubahan masih lokal.
+- Pratinjau dan PDF memakai nama bulan bahasa Indonesia untuk periode magang, misalnya `03 Agustus 2026 – sekarang` dan `15 Juni 2024 – 30 Agustus 2024`. Tanggal parsial tampil sesuai detail yang diisi, misalnya `2022 – April 2023`. Formulir dan penyimpanan tetap memakai format tanggal yang sama.
+- Lint, pemeriksaan tipe, 90 tes unit, build produksi statis, uji HTTP NGINX, dan sembilan tes Chromium lulus. Uji magang memastikan pratinjau dan unduhan memakai sumber PDF yang sama. Ekstraksi PDF Classic mengonfirmasi nama bulan pada periode selesai, masih berjalan, dan tanggal parsial. Bukti di `test-results/k013-format-magang/`. Perubahan masih lokal.
+- Di formulir magang, kalender bawaan browser tampil di samping kolom tanggal mulai dan selesai. Pemilihan di kalender dan input manual mendukung `YYYY-MM-DD`. Entri lama berformat `YYYY` atau `YYYY-MM` tetap valid, sementara **Masih magang di sini** menyembunyikan tanggal selesai beserta kalendernya.
+- Lint, pemeriksaan tipe, 90 tes unit, build produksi statis, uji HTTP NGINX, dan sembilan tes Chromium lulus. Uji browser memakai layar 360 px untuk posisi kalender, memeriksa sinkronisasi isian dan penyimpanan setelah muat ulang, serta membaca tanggal lengkap `2024-06-15 – 2024-08-30` dari PDF. Bukti di `test-results/k013-kalender/`. Perubahan masih lokal dan verifikasi browser terbatas pada Chromium.
 - Panel Konten `/builder` menambah formulir pengalaman kerja dan magang dengan perusahaan, jabatan, jenis kerja, lokasi, tanggal mulai dan akhir, status masih bekerja, deskripsi dan pencapaian. Aksi K-005 dan sesi K-006 menyimpan beberapa entri dan daftar pencapaian. Formulir pendidikan dan pengalaman memakai komponen entri bersama.
+- Tombol **Tambah magang** mengisi jenis kerja Magang dan membuka formulir untuk perusahaan atau instansi, peran, lokasi, tanggal mulai dan selesai, deskripsi, serta pencapaian. Opsi **Masih magang di sini** menyembunyikan tanggal selesai selama magang berjalan. Format tanggal `YYYY` dan `YYYY-MM` mengikuti ketelitian yang disetujui. Draf kerja dan magang memakai skema dan aksi yang sama.
+- Lint, pemeriksaan tipe, 89 tes unit, build statis dan uji HTTP NGINX lulus. Sembilan tes Chromium lulus (12,8 detik, kode 0). Uji magang memverifikasi fokus pada form baru, pemulihan tanggal setelah reload, pencapaian, dan hasil ekstraksi PDF dengan periode `2024-06 – 2024-08`. Bukti di `test-results/k013-magang/`. Perubahan masih lokal.
 - Saat status masih bekerja aktif, kolom tanggal akhir disembunyikan. Melepas centang menampilkan kembali tanggal akhir tersimpan. Validasi tanggal memakai skema K-004 dan menerima `YYYY`, `YYYY-MM`, atau nilai kosong.
 - `npm test` (60 tes), lint, pemeriksaan tipe, Prettier, build statis dan `git diff --check` lulus. Pemilik menjalankan `npm run test:e2e -- e2e/experience-fields.spec.ts e2e/education-fields.spec.ts` di Terminal. Dua tes pengalaman dan dua tes regresi pendidikan lulus di Chromium dalam 10,6 detik (exit 0).
 
@@ -318,6 +339,20 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - Chromium memverifikasi draf yang sama dapat berpindah ke enam template, pratinjau dan unduhan menunjuk Blob yang sama, opsi disajikan sesuai kemampuan template, serta pilihan bertahan setelah muat ulang. Untuk PDF panjang, tes unduhan enam template didukung ekstraksi teks PDFKit.
 - Seluruh 44 tes Playwright lulus pada hasil build statis yang disajikan melalui server loopback proyek (35,3 detik, exit 0). Chrome for Testing 159.0.8154.6, profil pengujian, server uji, dan artefak disimpan dalam folder proyek. `npm run test` (89 tes), lint, Prettier, pemeriksaan tipe, build statis, serta `git diff --check` lulus. K-027 dan K-031 menunggu tinjauan naskah K-009. Matriks browser lain berada di K-029.
 
+### K-042 · DONE
+
+- Pemilik menyetujui perluasan pada 2026-12-05. Metro menambah kategori Modern. Pop, Collage, dan Gallery menambah kategori Kreatif. Studio mempertahankan ID dan preferensi lama dengan desain baru. Keempat template Kreatif memakai foto lokal opsional dan tetap merender tanpa foto. PRD v1.2, DESIGN, WBS, dan TECHNICAL mencatat perubahan.
+- Galeri berisi 2 ATS, 4 Modern, dan 4 Kreatif. Lima PDF dan PNG aktual dihasilkan dari renderer bersama, dengan potret ImageGen fiktif pada empat contoh Kreatif. Seluruh detail menunjuk aset yang tersedia, dan sitemap build berisi 17 URL. Tangkapan visual desktop dan mobile tersedia di `test-results/k042/`.
+- `npm run ci` lulus pada salinan build statis dengan pemindaian Tailwind yang dibatasi ke `src`, termasuk lint, pemeriksaan tipe, dan 89 tes unit. Verifikasi HTTP NGINX lulus. Uji renderer tambahan menghasilkan PDF contoh dan mencakup 55 kombinasi dari lima desain, sembilan preset, dua batas HEX, serta variasi font, ukuran, jarak baris dan margin.
+- Seluruh 51 skenario Chromium lulus pada ekspor statis lokal via soket Unix (58,0 detik, kode 0). PDFKit memverifikasi A4 multihalaman, teks yang bisa diseleksi, urutan isi, dan tautan pada seluruh template. Tes produksi lokal juga melihat satu draf yang sama saat beralih di antara sepuluh template dan mengekspor PDF berisi foto Gallery. Uji foto dengan pemeriksaan unduhan tambahan lulus (9,7 detik, kode 0).
+- K-042 selesai pada workspace. Rilis publik dan verifikasi galeri terbaru mengikuti daftar penutupan K-035.
+
+### K-043 · DONE
+
+- Harbor adalah desain Modern orisinal dengan nama dan posisi di kolom utama. Panel kiri biru gelap memuat foto lokal opsional, kontak, pendidikan, dan keterampilan. Warna teks panel mengikuti kontras aksen. PDF contoh dan thumbnail menggunakan renderer yang sama dengan editor dan memakai ulang potret fiktif K-042.
+- `npm run ci` lulus pada salinan build statis lokal dengan pemindaian Tailwind dibatasi ke `src`, termasuk lint, typecheck dan 89 tes unit. Uji HTTP NGINX lulus. Halaman detail Harbor menunjuk ke kedua aset contoh dan sitemap build memuat 18 URL.
+- Chromium yang sudah terpasang menjalankan 52 skenario terhadap NGINX lokal (59,3 detik, kode 0). Harbor lulus unduhan empat halaman tanpa foto, unduhan dengan foto, penyembunyian foto setelah muat ulang, dan pergantian di antara sebelas template tanpa kehilangan draf. PDFKit juga memverifikasi tujuh halaman A4 dengan foto serta 52 penanda teks utuh dari kolom kiri dan kanan. Bukti berada di `test-results/k043/`. Rilis publik mengikuti daftar penutupan K-035.
+
 ### K-027 · DONE
 
 - Meninjau cakupan skema (data rusak serta versi tidak dikenal), reducer (aksi valid dan ditolak), sesi draf (reset gagal, kuota, dan konflik revisi), pratinjau (hasil kedaluwarsa, gagal, dan percobaan ulang), pengaturan dokumen, serta PDF (nama file dan data sintetis). Rangkaian E2E mencakup integrasi form, kegagalan penyimpanan, galeri, pratinjau, unduhan, dan penggantian template.
@@ -384,7 +419,36 @@ Pada 2026-12-04 pemilik menyetujui K-020 berjalan setelah K-026 dengan font Geis
 - Persiapan Ubuntu VM memakai satu layanan Compose `karirku-web`. Port host `127.0.0.1:3001` mengarah ke NGINX non-root di port container 3000. Restart memakai `unless-stopped`, dengan batas runtime 1 vCPU, 256 MiB, dan rotasi log. Build multi-stage tetap memakai ekspor Next.js statis dan peta CSP HTML yang sudah disetujui. Runtime berisi NGINX dan artefak statis.
 - Docker Compose v5.8.1 lulus `config --quiet`. Keluaran `config --format json` mengonfirmasi pemetaan loopback, restart, batas resource, tag image, dan argumen build. Instalasi bersih `npm ci --offline --no-audit --no-fund` dari cache lokal dan build produksi dari berkas tahap build Dockerfile lulus di macOS. Pemeriksaan tipe dari build, lint, 89 tes unit, Prettier untuk berkas terkait, dan `git diff --check` lulus.
 - Build menghasilkan 144 berkas ekspor. Hash 148 skrip inline cocok dengan CSP untuk 18 berkas HTML. Pemeriksaan pola kredensial pada ekspor tidak menemukan temuan. Canonical dan sitemap memakai origin sintetis. NGINX lokal melalui soket Unix lulus uji sintaks dan `scripts/verify-container-http.mjs`, termasuk health check, rute, CSP, noindex editor, dan cache aset.
-- Workspace tidak memiliki daemon Docker. Build image, pemeriksaan isi image, dan uji runtime Compose di Linux belum berjalan. Pemilik dapat melakukan verifikasi privat tanpa memberikan akses VM. K-034 menunggu K-033 dan izin rilis.
+- Workspace tidak memiliki daemon Docker. Build image, pemeriksaan isi image, dan uji runtime Compose di Linux belum diverifikasi dari workspace. Pemilik dapat melakukan verifikasi tanpa memberikan akses VM.
+- Remote GitHub yang aktif menjadi dasar konfigurasi `.github/workflows/ci.yml`. Workflow menjalankan instalasi bersih, `npm run ci`, build image, lalu memverifikasi UID non-root dan respons HTTP dari container Ubuntu. YAML valid dan rangkaian `npm run ci` lulus lokal tanpa akses VM. Workflow belum dijalankan di GitHub.
+
+### K-034 · IN_PROGRESS
+
+- Pemilik melaporkan sudah melakukan deployment ke `https://karirku.goesadie.my.id`. `node scripts/verify-container-http.mjs https://karirku.goesadie.my.id` lulus (kode 0) untuk HTTPS, health check, rute publik dan editor, CSP, noindex editor, respons 404, pengalihan dan cache aset.
+- Pemeriksaan terpisah mendapat HTTP 200 untuk beranda, galeri, `robots.txt` dan `sitemap.xml`. Beranda dan galeri masih `noindex` tanpa canonical. Sitemap kosong dan `robots.txt` belum merujuk ke sitemap. Hasil ini sesuai dengan perilaku build tanpa `KARIRKU_SITE_ORIGIN` yang terisi. Periksa argumen origin saat build rilis berikutnya dan verifikasi ulang hasil publik.
+- Setelah pemilik melaporkan pembaruan, beranda dan galeri memakai canonical di domain produksi dan dapat diindeks. Editor tetap `noindex, nofollow`. `robots.txt` merujuk ke sitemap yang memuat 13 URL produksi. `/healthz` mengembalikan HTTP 200, dan pengujian ulang `node scripts/verify-container-http.mjs https://karirku.goesadie.my.id` lulus (kode 0).
+- Bagian rollback di README mencatat cara menyimpan tag image sehat, mengganti container dengan image tersebut, mencocokkan ID image dan memeriksa kesehatan lokal serta publik. Docker Compose v5.8.1 mengonfirmasi pemilihan tag uji melalui `config --images`. Pemeriksaan sintaks kedua blok shell, Prettier README dan `git diff --check` lulus. Pemeriksaan HTTP publik juga kembali lulus sebelum uji rollback.
+- Konfigurasi VM, build image di VM, dan rollback belum diverifikasi. Pemilik menunda rollback dan mengizinkan verifikasi K-035 berjalan.
+
+### K-035 · IN_PROGRESS
+
+- Pengujian Chromium terhadap situs produksi memakai draf sintetis tanpa login. Hasilnya 16 dari 18 skenario lulus. Unduhan dan PDFKit lulus untuk PDF multihalaman A4 keenam template, dengan teks yang dapat diseleksi. Tes juga mencakup kecocokan byte PDF dengan pratinjau, pergantian template tanpa kehilangan draf, penyimpanan dan reset, galeri, serta editor pada emulasi mobile. Artefak berada di `test-results/k035.W5ilEN/`.
+- Dua skenario gagal hanya pada asersi tanpa percobaan permintaan eksternal. Fitur foto dan alur simpan, unduh serta reset mencapai asersi akhir. Chromium mencatat percobaan memuat skrip `static.cloudflareinsights.com`. Pemeriksaan terpisah mencatat `requestfailed` dengan alasan `csp` serta pelanggaran `script-src-elem`. Pertahankan CSP, nonaktifkan penyisipan beacon Cloudflare untuk editor, lalu ulangi dua tes.
+- `node scripts/verify-container-http.mjs https://karirku.goesadie.my.id` lulus. Tiga pemeriksaan singkat `/healthz` mendapat HTTP 200 dengan isi `ok`. Pemantauan berkala dan riwayat uptime belum terverifikasi. Beranda, galeri, editor dan lima halaman informasi tidak menampilkan tautan umpan balik saat diperiksa. Kanal publik menunggu konfirmasi pemilik.
+- Tinjauan syarat rilis memakai bukti K-029 untuk responsivitas, K-039 sampai K-041 untuk konfigurasi desain dan matriks PDF, dan uji publik K-034/K-035 untuk HTTPS serta halaman privasi. K-035 tetap terbuka sampai celah operasional dan pemeriksaan privasi produksi selesai. Rollback tetap tercatat di K-034.
+- Sebanyak 28 skenario Chromium yang tersisa dijalankan pada produksi. Formulir, validasi, konflik dan pemulihan draf, pratinjau, pengurutan bagian, navigasi keyboard serta halaman informasi lulus. Hasil awal 27 lulus dan satu timeout 5 detik saat menunggu PDF dengan Noto Serif. Tes empat font yang sama lulus saat diulang sendiri tanpa perubahan kode atau batas waktu. Dari 46 skenario unik, 44 lulus setelah satu pengulangan dan dua tes privasi tetap gagal karena Cloudflare Insights. Artefak lanjutan berada di `test-results/k035-lanjutan.UIyxNo/`.
+- Perbaikan lokal memakai `Cache-Control: public, no-cache, no-transform` pada HTML NGINX dan mempertahankan CSP beserta cache immutable aset Next.js. Skrip verifikasi HTTP memeriksa direktif cache, hash CSP, dan ketiadaan skrip Cloudflare Insights pada HTML. Uji sintaks NGINX dan skrip HTTP lulus terhadap build statis melalui soket Unix.
+- Footer menyediakan tautan ke GitHub Issues repo KarirKu yang telah dikonfirmasi publik dan mengaktifkan Issues. Workflow Uptime disiapkan untuk memeriksa `/healthz` setiap 30 menit dan menyimpan hasil di GitHub Actions. YAML dan perintah cek publik lulus. Penjadwalan di GitHub dan tampilan tautan pada produksi masih menunggu rilis.
+- Enam tes Chromium yang sudah tersedia lulus (47,1 detik, kode 0) terhadap NGINX lokal via soket Unix. Cakupan meliputi privasi, foto, empat font, tautan umpan balik dan PDF A4 multihalaman Horizon/Studio. Pemeriksaan penyematan font tetap sama dengan batas tunggu 15 detik untuk mengakomodasi respons aset font yang lambat. Artefak berada di `test-results/k035-lokal/`.
+
+### Daftar penutupan rilis
+
+Pemilik meminta agar pemeriksaan yang masih bisa dijalankan diteruskan dan pekerjaan berikut ditangani bersama di akhir.
+
+- [ ] K-033 — Catat hasil workflow CI GitHub, termasuk build image dan runtime Docker di Linux.
+- [ ] K-034 — Verifikasi rollback dan pemulihan ke image rilis sesuai prosedur README.
+- [ ] K-035 — Setelah rilis, verifikasi header `no-transform` dan ulangi tes privasi produksi serta tes empat font.
+- [ ] K-035 — Konfirmasi workflow Uptime berjalan berkala, tautan umpan balik tampil, dan kesebelas template tersedia di produksi.
 
 Gunakan format ini untuk setiap tugas yang dikerjakan:
 ```text

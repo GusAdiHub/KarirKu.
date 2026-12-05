@@ -1,6 +1,7 @@
 import {
   documentFontFamilies,
   sectionIds,
+  templateIds,
   type SectionId,
   type TemplateId,
   type TemplatePreferences,
@@ -10,14 +11,7 @@ type SupportedFont = NonNullable<TemplatePreferences["fontFamily"]>;
 
 const documentFonts: readonly SupportedFont[] = documentFontFamilies;
 
-export const availableTemplateIds = [
-  "ats-classic",
-  "fresh-graduate",
-  "minimal-professional",
-  "executive",
-  "horizon",
-  "studio",
-] as const;
+export const availableTemplateIds = templateIds;
 export type AvailableTemplateId = (typeof availableTemplateIds)[number];
 
 export function resolveAvailableTemplate(
@@ -48,15 +42,6 @@ export const templateRegistry: Readonly<
     supportsPhoto: false,
     fonts: documentFonts,
   },
-  "minimal-professional": {
-    name: "Nordic",
-    category: "modern",
-    layout: "single-column",
-    defaultSectionOrder: sectionIds,
-    accent: { color: "#174D37", background: "#E6EFE8" },
-    supportsPhoto: false,
-    fonts: documentFonts,
-  },
   "fresh-graduate": {
     name: "Graduate",
     category: "ats",
@@ -71,6 +56,15 @@ export const templateRegistry: Readonly<
       "projects",
       "certifications",
     ],
+    supportsPhoto: false,
+    fonts: documentFonts,
+  },
+  "minimal-professional": {
+    name: "Nordic",
+    category: "modern",
+    layout: "single-column",
+    defaultSectionOrder: sectionIds,
+    accent: { color: "#174D37", background: "#E6EFE8" },
     supportsPhoto: false,
     fonts: documentFonts,
   },
@@ -93,12 +87,67 @@ export const templateRegistry: Readonly<
     supportsPhoto: true,
     fonts: documentFonts,
   },
+  metro: {
+    name: "Metro",
+    category: "modern",
+    layout: "single-column",
+    defaultSectionOrder: sectionIds,
+    accent: { color: "#126B69", background: "#DFF4EF" },
+    supportsPhoto: false,
+    fonts: documentFonts,
+  },
+  harbor: {
+    name: "Harbor",
+    category: "modern",
+    layout: "two-column",
+    defaultSectionOrder: sectionIds,
+    sidebarSections: ["personal", "education", "skills"],
+    accent: { color: "#15334C", background: "#DDECF1" },
+    supportsPhoto: true,
+    fonts: documentFonts,
+  },
   studio: {
     name: "Studio",
     category: "creative",
     layout: "asymmetric",
     defaultSectionOrder: sectionIds,
     accent: { color: "#A45138", background: "#F6E8E1" },
+    supportsPhoto: true,
+    fonts: documentFonts,
+  },
+  pop: {
+    name: "Pop",
+    category: "creative",
+    layout: "single-column",
+    defaultSectionOrder: sectionIds,
+    accent: { color: "#A11663", background: "#FCE4F2" },
+    supportsPhoto: true,
+    fonts: documentFonts,
+  },
+  collage: {
+    name: "Collage",
+    category: "creative",
+    layout: "asymmetric",
+    defaultSectionOrder: sectionIds,
+    accent: { color: "#50358E", background: "#EEE5FF" },
+    supportsPhoto: true,
+    fonts: documentFonts,
+  },
+  gallery: {
+    name: "Gallery",
+    category: "creative",
+    layout: "asymmetric",
+    defaultSectionOrder: [
+      "personal",
+      "summary",
+      "projects",
+      "experience",
+      "education",
+      "skills",
+      "organizations",
+      "certifications",
+    ],
+    accent: { color: "#153D59", background: "#E5F1FF" },
     supportsPhoto: true,
     fonts: documentFonts,
   },

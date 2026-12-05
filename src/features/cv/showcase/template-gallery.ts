@@ -15,8 +15,14 @@ const descriptions: Record<AvailableTemplateId, string> = {
     "Header berwarna menonjolkan identitas dan kontak dalam tata letak satu kolom.",
   horizon:
     "Kontak dan keterampilan di sidebar kiri, dengan isi utama di kolom kanan.",
+  metro: "Satu kolom yang rapi dengan garis tegas dan aksen teal.",
+  harbor:
+    "Dua kolom dengan panel biru gelap untuk foto, kontak, pendidikan, dan keterampilan.",
   studio:
-    "Tata letak editorial dengan blok identitas asimetris dan aksen warna.",
+    "Layout editorial dengan warna terakota, aksen hangat, dan foto berbingkai.",
+  pop: "Header magenta tegas, blok kuning dan mint, serta foto bulat.",
+  collage: "Blok pastel asimetris dengan bingkai foto lavender dan aksen mint.",
+  gallery: "Foto besar di kiri, panel biru, dan bagian proyek di awal.",
 };
 
 export const templateCategories = {

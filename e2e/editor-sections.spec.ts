@@ -38,6 +38,11 @@ test("urutan dan visibilitas bagian mengubah pratinjau Classic dan bertahan sete
 
   await page.getByRole("button", { name: "Tampilan", exact: true }).click();
   const settings = page.getByRole("region", { name: "Bagian dokumen Classic" });
+  await expect(
+    settings.getByRole("checkbox", {
+      name: "Tampilkan Pengalaman kerja dan magang",
+    }),
+  ).toBeChecked();
   const down = settings.getByRole("button", {
     name: "Turun Informasi pribadi",
   });
@@ -47,9 +52,14 @@ test("urutan dan visibilitas bagian mengubah pratinjau Classic dan bertahan sete
   await expect(
     settings.getByRole("listitem").first().getByRole("checkbox"),
   ).toHaveAccessibleName("Tampilkan Ringkasan");
-  await settings
-    .getByTitle("Seret Proyek")
-    .dragTo(settings.getByTitle("Seret Ringkasan"));
+  const dragSource = settings.getByTitle("Seret Proyek");
+  const dropTarget = settings.getByTitle("Seret Ringkasan");
+  await dropTarget.evaluate((element) =>
+    element.scrollIntoView({ block: "start" }),
+  );
+  await expect(dragSource).toBeInViewport();
+  await expect(dropTarget).toBeInViewport();
+  await dragSource.dragTo(dropTarget);
   await expect(
     settings.getByRole("listitem").first().getByRole("checkbox"),
   ).toHaveAccessibleName("Tampilkan Proyek");

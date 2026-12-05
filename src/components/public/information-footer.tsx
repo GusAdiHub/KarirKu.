@@ -8,6 +8,9 @@ const links = [
   { href: "/terms", label: "Ketentuan" },
 ];
 
+const linkClass =
+  "inline-flex min-h-11 items-center text-small text-muted underline-offset-4 hover:text-primary hover:underline";
+
 export function InformationFooter() {
   return (
     <footer className="border-t border-border bg-canvas">
@@ -23,14 +26,20 @@ export function InformationFooter() {
           <ul className="flex flex-wrap gap-x-5">
             {links.map(({ href, label }) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  className="inline-flex min-h-11 items-center text-small text-muted underline-offset-4 hover:text-primary hover:underline"
-                >
+                <Link href={href} className={linkClass}>
                   {label}
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href="https://github.com/GusAdiHub/KarirKu./issues"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                Umpan balik (GitHub)
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

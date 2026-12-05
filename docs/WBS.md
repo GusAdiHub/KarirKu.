@@ -1,6 +1,6 @@
 # KarirKu — Struktur Rincian Pekerjaan (WBS)
 
-Acuan: PRD v1.1. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan pelaksanaan atau status tugas. ID kebutuhan mengacu pada PRD bagian 7; nomor bagian mencakup kebutuhan lintas fitur. TASKS.md adalah catatan pelaksanaan. Perubahan acuan memerlukan persetujuan pemilik.
+Acuan: PRD v1.3. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan pelaksanaan atau status tugas. ID kebutuhan mengacu pada PRD bagian 7; nomor bagian mencakup kebutuhan lintas fitur. TASKS.md adalah catatan pelaksanaan. Perubahan acuan memerlukan persetujuan pemilik.
 
 | WBS | Hasil pekerjaan | Rujukan PRD |
 |---|---|---|
@@ -36,6 +36,8 @@ Acuan: PRD v1.1. Scope: MVP saja. WBS menentukan hasil pekerjaan, bukan urutan p
 | 5.7 | Horizon (Modern, dua kolom) | F-002 |
 | 5.8 | Studio (Creative) | F-002 |
 | 5.9 | Kustomisasi dokumen dan kemampuan template | F-015–017,F-019–021 |
+| 5.10 | Metro, Pop, Collage, Gallery, dan pembaruan Studio | F-002,F-011,F-012,F-020 |
+| 5.11 | Harbor, template Modern dengan panel samping berwarna dan foto opsional | F-002,F-011,F-012,F-020 |
 | 6.0 | Ekspor PDF | F-012, 8.13, 15 |
 | 6.1 | Pembuatan dan pengunduhan PDF di browser | F-012 |
 | 6.2 | Pembagian halaman A4 dan penanganan konten berlebih | 8.13 |

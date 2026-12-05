@@ -31,7 +31,7 @@ function exampleResume() {
   });
 }
 
-test("registri berisi enam ID sesuai skema dan mendefinisikan kemampuan desain", () => {
+test("registri berisi sebelas ID sesuai skema dan mendefinisikan kemampuan desain", () => {
   expect(Object.keys(templateRegistry)).toEqual([...templateIds]);
   expect(
     Object.entries(templateRegistry)
@@ -42,9 +42,14 @@ test("registri berisi enam ID sesuai skema dan mendefinisikan kemampuan desain",
     Object.entries(templateRegistry)
       .filter(([, template]) => template.supportsPhoto)
       .map(([id]) => id),
-  ).toEqual(["horizon", "studio"]);
+  ).toEqual(["horizon", "harbor", "studio", "pop", "collage", "gallery"]);
   expect(templateRegistry.horizon.sidebarSections).toEqual([
     "personal",
+    "skills",
+  ]);
+  expect(templateRegistry.harbor.sidebarSections).toEqual([
+    "personal",
+    "education",
     "skills",
   ]);
   expect(templateRegistry["ats-classic"].accent).toBeUndefined();

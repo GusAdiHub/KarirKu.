@@ -62,6 +62,7 @@ const panels: Panel[] = ["content", "template", "appearance"];
 export function EditorWorkspace() {
   const session = useRef<DraftSession | null>(null);
   const preview = useRef<HTMLElement>(null);
+  const editorPanel = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Snapshot>({
     status: "loading",
     resume: null,
@@ -132,8 +133,8 @@ export function EditorWorkspace() {
     : statusLabels[draft.status];
 
   return (
-    <main className="flex min-h-dvh flex-col">
-      <header className="border-b border-border bg-surface">
+    <main className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+      <header className="shrink-0 border-b border-border bg-surface">
         <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
           <Link
             href="/"
@@ -237,39 +238,44 @@ export function EditorWorkspace() {
         </Button>
       </div>
 
-      <div className="grid min-w-0 flex-1 lg:grid-cols-[27rem_minmax(0,1fr)] xl:grid-cols-[29rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 flex-1 lg:min-h-0 lg:grid-cols-[27rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[29rem_minmax(0,1fr)]">
         <section
           id="workspace-edit"
           aria-label="Pengaturan CV"
-          className={`min-w-0 border-border lg:grid lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:border-r ${mode === "preview" ? "hidden" : ""}`}
+          className={`min-w-0 border-border lg:grid lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:border-r ${mode === "preview" ? "hidden" : ""}`}
         >
           <div
             role="group"
             aria-label="Bagian editor"
-            className="flex flex-wrap gap-1 border-b border-border bg-surface p-2 lg:flex-col lg:flex-nowrap lg:border-r lg:border-b-0 lg:px-1"
+            className="grid grid-cols-4 gap-1 border-b border-border bg-surface p-2 lg:flex lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-1"
           >
             {panels.map((item) => (
               <Button
                 key={item}
                 variant="tertiary"
-                className={`px-1 text-caption ${panel === item ? "bg-selected" : ""}`}
+                className="shrink-0 px-1 text-caption aria-pressed:bg-selected lg:px-0 lg:whitespace-nowrap"
                 aria-pressed={panel === item}
                 aria-controls="workspace-panel"
-                onClick={() => setPanel(item)}
+                onClick={() => {
+                  if (panel === item) return;
+                  editorPanel.current?.scrollTo({ top: 0 });
+                  setPanel(item);
+                }}
               >
                 {panelLabels[item]}
               </Button>
             ))}
             <Link
               href="/guide"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1 text-caption font-semibold text-primary hover:bg-selected"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control px-1 text-caption font-semibold text-primary hover:bg-selected lg:whitespace-nowrap"
             >
               Bantuan
             </Link>
           </div>
           <div
             id="workspace-panel"
-            className="min-w-0 space-y-3 bg-surface px-4 py-6 lg:px-6"
+            ref={editorPanel}
+            className="min-w-0 space-y-3 bg-surface px-4 py-6 lg:overflow-y-auto lg:px-6"
           >
             <h2 className="text-h3">{panelLabels[panel]}</h2>
             <div hidden={panel !== "content"}>
@@ -395,7 +401,7 @@ export function EditorWorkspace() {
           ref={preview}
           tabIndex={-1}
           aria-labelledby="workspace-preview-heading"
-          className={`min-w-0 bg-preview-canvas px-4 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:block lg:px-8 ${mode === "edit" ? "hidden" : ""}`}
+          className={`min-w-0 bg-preview-canvas px-4 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:block lg:overflow-y-auto lg:px-8 ${mode === "edit" ? "hidden" : ""}`}
         >
           <h2 id="workspace-preview-heading" className="text-h3">
             Pratinjau CV

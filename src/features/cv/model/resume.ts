@@ -17,6 +17,21 @@ const draftDate = z
     message: "Isi tahun saja (YYYY) atau tahun dan bulan (YYYY-MM).",
   })
   .optional();
+const isoDate = z.iso.date();
+const experienceDate = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      !value ||
+      datePattern.test(value) ||
+      (!value.startsWith("0000-") && isoDate.safeParse(value).success),
+    {
+      message:
+        "Isi tanggal yang valid dengan format YYYY-MM-DD, YYYY-MM, atau YYYY.",
+    },
+  )
+  .optional();
 const draftUrl = z
   .string()
   .trim()
@@ -65,8 +80,8 @@ export const experienceSchema = z.strictObject({
   title: optionalText,
   employmentType: optionalText,
   location: optionalText,
-  startDate: draftDate,
-  endDate: draftDate,
+  startDate: experienceDate,
+  endDate: experienceDate,
   current: z.boolean().default(false),
   description: optionalText,
   achievements: z.array(z.string()).default([]),
@@ -79,6 +94,7 @@ export const educationSchema = z.strictObject({
   field: optionalText,
   startDate: draftDate,
   endDate: draftDate,
+  current: z.boolean().optional(),
   gpa: optionalText,
   description: optionalText,
 });
@@ -161,6 +177,11 @@ export const resumeSchema = z
   });
 
 export type Resume = z.infer<typeof resumeSchema>;
+
+export function isInternship(employmentType?: string): boolean {
+  const type = employmentType?.trim().toLowerCase();
+  return type === "magang" || type === "internship";
+}
 
 export function createCvId() {
   return globalThis.crypto.randomUUID();

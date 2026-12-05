@@ -12,7 +12,7 @@ import { templateRegistry } from "../templates/registry";
 const labels: Record<SectionId, string> = {
   personal: "Informasi pribadi",
   summary: "Ringkasan",
-  experience: "Pengalaman kerja",
+  experience: "Pengalaman kerja dan magang",
   education: "Pendidikan",
   organizations: "Organisasi",
   skills: "Keterampilan",
@@ -81,6 +81,8 @@ export function SectionSettings({
       {template.sidebarSections && (
         <p className="text-small text-muted">
           Bagian hanya dapat dipindah di dalam kolomnya.
+          {templateId === "harbor" &&
+            " Nama dan posisi tetap di atas kolom utama."}
         </p>
       )}
       <ol className="space-y-2">

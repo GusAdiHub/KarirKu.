@@ -34,6 +34,12 @@ test("Classic dengan Noto Sans tetap menempatkan nama dan kontak sebelum isi", a
     .getByRole("textbox", { name: "Ringkasan", exact: true })
     .fill(unicode);
   await page
+    .getByRole("button", { name: "Tambah magang", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Peran magang", exact: true })
+    .fill("Peran Magang Sintetis");
+  await page
     .getByRole("button", { name: "Tambah pengalaman", exact: true })
     .click();
   await page
@@ -75,6 +81,8 @@ test("Classic dengan Noto Sans tetap menempatkan nama dan kontak sebelum isi", a
         unicode,
         "Pengalaman Kerja",
         "Jabatan Sintetis",
+        "Pengalaman Magang",
+        "Peran Magang Sintetis",
         "Pendidikan",
         "Kampus Sintetis",
       ],
@@ -206,7 +214,12 @@ test("PDF Classic multihalaman dari unduhan sesuai dengan pratinjau dan terbaca 
         "Proyek Uji",
       ],
       links: [portfolio, repository],
-      excludedText: ["Organisasi", "Sertifikasi", unsafeLink],
+      excludedText: [
+        "Pengalaman Magang",
+        "Organisasi",
+        "Sertifikasi",
+        unsafeLink,
+      ],
     }),
   );
 

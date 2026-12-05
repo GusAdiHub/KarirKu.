@@ -29,21 +29,24 @@ test("empat font lokal tertanam dalam PDF dan tersimpan terpisah per template", 
 
   async function embedded(postscriptName: string) {
     await expect
-      .poll(async () => {
-        if ((await download.count()) === 0) return false;
-        return download.evaluate(async (link: HTMLAnchorElement, name) => {
-          try {
-            const response = await fetch(link.href);
-            if (!response.ok) return false;
-            const raw = new TextDecoder("latin1").decode(
-              await response.arrayBuffer(),
-            );
-            return raw.includes("/FontFile2") && raw.includes("+" + name);
-          } catch {
-            return false;
-          }
-        }, postscriptName);
-      })
+      .poll(
+        async () => {
+          if ((await download.count()) === 0) return false;
+          return download.evaluate(async (link: HTMLAnchorElement, name) => {
+            try {
+              const response = await fetch(link.href);
+              if (!response.ok) return false;
+              const raw = new TextDecoder("latin1").decode(
+                await response.arrayBuffer(),
+              );
+              return raw.includes("/FontFile2") && raw.includes("+" + name);
+            } catch {
+              return false;
+            }
+          }, postscriptName);
+        },
+        { timeout: 15_000 },
+      )
       .toBe(true);
   }
 

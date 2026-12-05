@@ -66,6 +66,41 @@ test("kerangka editor menyesuaikan tata letak pada enam lebar layar", async ({
   ).toBeVisible();
 });
 
+test("navigasi dan pratinjau desktop tetap terlihat saat form digulir", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/builder");
+  const rail = page.getByRole("group", { name: "Bagian editor" });
+  const template = rail.getByRole("button", { name: "Template", exact: true });
+  const panel = page.locator("#workspace-panel");
+  const preview = page.getByRole("heading", { name: "Pratinjau CV" });
+
+  const labelLines = await template.evaluate((button) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    return range.getClientRects().length;
+  });
+  expect(labelLines).toBe(1);
+
+  await page
+    .getByRole("button", { name: "Tambah proyek", exact: true })
+    .focus();
+  await expect
+    .poll(() => panel.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(0);
+  await expect(template).toBeInViewport();
+  await expect(preview).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await template.click();
+  await expect(template).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    panel.getByRole("heading", { name: "Template" }),
+  ).toBeInViewport();
+  expect(await panel.evaluate((element) => element.scrollTop)).toBe(0);
+});
+
 test("judul draf tersimpan dan dapat dimuat kembali dari IndexedDB", async ({
   page,
 }) => {

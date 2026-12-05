@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "../../../components/ui/button";
 import { skillSchema, type Resume } from "../model/resume";
 import type { ResumeAction } from "../store/resume-reducer";
 import { EntrySection } from "./entry-section";
@@ -23,14 +21,6 @@ export function SkillFields({
   entries: Skill[];
   dispatch: (action: ResumeAction) => void;
 }) {
-  const focusAfterMove = useRef<HTMLButtonElement | null>(null);
-  const [announcement, setAnnouncement] = useState("");
-
-  useEffect(() => {
-    focusAfterMove.current?.focus({ preventScroll: true });
-    focusAfterMove.current = null;
-  }, [entries]);
-
   return (
     <EntrySection
       sectionId="skills"
@@ -55,49 +45,15 @@ export function SkillFields({
           updatedAt: new Date().toISOString(),
         })
       }
-      sectionFeedback={
-        <p aria-live="polite" className="sr-only">
-          {announcement}
-        </p>
+      onMove={(id, toIndex) =>
+        dispatch({
+          type: "moveEntry",
+          collection: "skills",
+          id,
+          toIndex,
+          updatedAt: new Date().toISOString(),
+        })
       }
-      entryActions={(entry, index) => {
-        if (entries.length < 2) return null;
-        const label = entry.name?.trim() || `Keterampilan ${index + 1}`;
-        return (
-          <div className="flex gap-2 px-3 pb-2">
-            {([-1, 1] as const).map((direction) => {
-              const toIndex = index + direction;
-              const canMove = toIndex >= 0 && toIndex < entries.length;
-              const action = direction === -1 ? "Naikkan" : "Turunkan";
-              return (
-                <Button
-                  key={direction}
-                  variant="tertiary"
-                  aria-label={`${action} ${label}`}
-                  aria-disabled={!canMove}
-                  className="aria-disabled:text-muted aria-disabled:hover:bg-transparent"
-                  onClick={(event) => {
-                    if (!canMove) return;
-                    focusAfterMove.current = event.currentTarget;
-                    dispatch({
-                      type: "moveEntry",
-                      collection: "skills",
-                      id: entry.id,
-                      toIndex,
-                      updatedAt: new Date().toISOString(),
-                    });
-                    setAnnouncement(
-                      `${label} berpindah ke urutan ${toIndex + 1} dari ${entries.length}.`,
-                    );
-                  }}
-                >
-                  {direction === -1 ? "Naik" : "Turun"}
-                </Button>
-              );
-            })}
-          </div>
-        );
-      }}
     >
       {(entry, panelId) => {
         function update(fields: Partial<Omit<Skill, "id">>) {

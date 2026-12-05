@@ -4,7 +4,7 @@ import { publicMetadata } from "../../lib/public-metadata";
 export const metadata = publicMetadata(
   "/templates",
   "Template CV Gratis | KarirKu",
-  "Lihat enam contoh template CV gratis untuk mahasiswa, pencari magang, lulusan baru, dan profesional.",
+  "Lihat pilihan template CV gratis, dari format ATS sederhana hingga desain kreatif dengan foto opsional.",
 );
 
 export default function TemplatesPage() {

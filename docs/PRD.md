@@ -1,5 +1,5 @@
-# KarirKu — PRD v1.1
-Status: acuan produk setelah persetujuan perluasan template. Nama dan domain `cv.goesadie.my.id` masih usulan. Platform web publik responsif, target Indonesia. Dokumen ini mengonsolidasikan PRD v1.0 dan perubahan v1.1.
+# KarirKu — PRD v1.3
+Status: acuan produk setelah persetujuan penambahan Harbor sehingga galeri berisi sebelas template. Nama dan domain `cv.goesadie.my.id` masih usulan. Platform web publik responsif, target Indonesia.
 
 ## 1–6. Produk, masalah, visi, tujuan, pengguna dan nilai
 KarirKu membantu mahasiswa, fresh graduate, pencari kerja, freelancer dan profesional membuat CV tanpa keahlian desain. Mengatasi kesulitan struktur, pengaturan layout manual, biaya unduhan, watermark dan kekhawatiran privasi. Visi: akses mudah terhadap CV profesional. Target membuat CV standar kurang dari 10 menit jika data siap; ekspor PDF gratis, tanpa akun wajib atau watermark, responsif, local-first. Tidak menjamin kelulusan ATS. Bukan platform rekrutmen, lowongan atau jejaring sosial pada MVP.
@@ -8,7 +8,7 @@ KarirKu membantu mahasiswa, fresh graduate, pencari kerja, freelancer dan profes
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | F-001 | Landing page | Wajib |
-| F-002 | Galeri dan enam template | Wajib |
+| F-002 | Galeri dan sebelas template | Wajib |
 | F-003 | Editor CV | Wajib |
 | F-004 | Informasi pribadi dan ringkasan | Wajib |
 | F-005 | Pendidikan | Wajib |
@@ -33,13 +33,13 @@ KarirKu membantu mahasiswa, fresh graduate, pencari kerja, freelancer dan profes
 ### 8.1 Landing page
 Hero, manfaat, preview aktual, panduan, FAQ, privasi, CTA menuju editor/galeri, SEO. Dapat dipahami tanpa akun dan responsif. Tidak ada testimoni atau statistik fiktif.
 ### 8.2 Galeri template
-Classic (ATS, formal), Graduate (ATS, pendidikan dahulu), Nordic (Modern, aksen heading), Executive (Modern, header berwarna), Horizon (Modern, dua kolom), Studio (Creative, editorial). Pengguna dapat melihat preview nyata, memilih, mengganti tanpa kehilangan data. Semua A4 multihalaman. Classic dan Graduate monokrom; lainnya berwarna. Jangan memberi label ATS pada Modern/Creative tanpa validasi khusus; tidak ada jaminan lolos ATS.
+Kategori ATS mencakup Classic dan Graduate. Kategori Modern mencakup Nordic, Executive, Horizon, Metro, dan Harbor. Kategori Kreatif mencakup Studio, Pop, Collage, dan Gallery. Pengguna dapat melihat preview nyata, memilih, serta mengganti template tanpa kehilangan data. Semua mendukung A4 multihalaman. Classic dan Graduate monokrom; lainnya berwarna. Jangan memberi label ATS pada Modern/Creative tanpa validasi khusus; tidak ada jaminan lolos ATS.
 ### 8.3 Editor dan kustomisasi
-Desktop panel navigasi, form dan preview; mobile mode edit/preview. Tambah/edit/hapus item, validasi, reset dengan konfirmasi, pengurutan dan visibilitas bagian, alternatif keyboard. Sembilan preset dan HEX untuk template berwarna, empat pilihan font, tiga ukuran, tiga spacing, tiga margin; foto opsional Horizon/Studio; opsi tidak didukung dijelaskan. Preferensi per template tersimpan, data CV tetap sama. Detail visual di DESIGN.md.
+Desktop panel navigasi, form dan preview; mobile mode edit/preview. Tambah/edit/hapus item, validasi, reset dengan konfirmasi, pengurutan dan visibilitas bagian, alternatif keyboard. Sembilan preset dan HEX untuk template berwarna, empat pilihan font, tiga ukuran, tiga spacing, tiga margin, dan foto opsional untuk Horizon, Harbor, serta seluruh template Kreatif. Opsi tidak didukung dijelaskan. Preferensi per template tersimpan, data CV tetap sama. Detail visual di DESIGN.md.
 ### 8.4–8.10 Data CV
 - Pribadi: nama, posisi, email, telepon, domisili, LinkedIn, GitHub, portofolio, ringkasan. Tidak mewajibkan NIK, agama, status perkawinan, alamat lengkap.
-- Kerja: perusahaan, jabatan, jenis kerja, lokasi, mulai/akhir, masih bekerja, deskripsi, pencapaian.
-- Pendidikan: institusi, gelar, jurusan, mulai/lulus, IPK opsional, deskripsi.
+- Kerja dan magang: perusahaan atau instansi, jabatan atau peran, jenis kerja, lokasi, tanggal mulai dan selesai, status masih berjalan, deskripsi, serta pencapaian. Tombol Tambah magang membuka entri dengan jenis kerja Magang. Tanggal mulai dan selesai magang dapat dipilih dari kalender dengan tanggal, bulan, dan tahun.
+- Pendidikan: institusi, jenjang atau gelar, jurusan opsional, tanggal mulai/lulus, status masih menempuh pendidikan, IPK opsional, deskripsi. Pengguna dapat mencatat beberapa jenjang dari sekolah hingga perguruan tinggi dan mengatur urutannya memakai panah di samping setiap entri. Urutan tersimpan di draf dan digunakan dalam pratinjau serta PDF. Pendidikan yang sedang berjalan menampilkan periode sampai sekarang tanpa memerlukan tanggal lulus.
 - Organisasi: nama, posisi, mulai/akhir, tanggung jawab, pencapaian.
 - Skill: teknis, soft skill, tools, bahasa; tambah/hapus/urutkan.
 - Project: nama, peran, deskripsi, teknologi, URL, repositori.
@@ -71,7 +71,7 @@ Classic/Graduate single-column, heading umum, font mudah dibaca, kontak berupa t
 ## 16. SEO
 Target CV builder gratis, buat CV online, CV ATS, CV mahasiswa/magang/fresh graduate, template gratis, download PDF, panduan CV. Metadata, OG, canonical, sitemap, robots, halaman detail; editor noindex dan data pribadi tidak terindeks.
 ## 17. Roadmap
-MVP: fondasi, Classic, preview dan PDF yang teruji, kustomisasi, lima template tambahan, QA, SEO, rilis. Fase 2: tambahan template, bagian kustom, JSON, dukungan antarmuka Inggris. Fase 3: akun opsional, banyak CV, cloud, berbagi publik opt-in dan penghapusan akun. Fase 4: AI penulisan/keyword/cover letter dengan persetujuan dan tanpa mengarang pengalaman. Fase 5: tracker lamaran, portofolio, persiapan interview.
+MVP: fondasi, sebelas template, preview dan PDF yang teruji, kustomisasi, QA, SEO, rilis. Fase 2: varian template lanjutan, bagian kustom, JSON, dan dukungan antarmuka Inggris. Fase 3: akun opsional, banyak CV, cloud, berbagi publik opt-in dan penghapusan akun. Fase 4: AI penulisan/keyword/cover letter dengan persetujuan dan tanpa mengarang pengalaman. Fase 5: tracker lamaran, portofolio, persiapan interview.
 ## 18. Metrik
 Target validasi 30 hari (bukan prediksi): 500 pengunjung unik, 200 sesi editor, 100 unduhan berhasil, keberhasilan ekspor ≥98%, konversi editor-ke-unduhan ≥50%, 20 feedback. Analytics opsional dengan persetujuan pemilik dan tanpa isi CV; jika tidak diaktifkan, metrik tidak tersedia, jangan mengarang.
 ## 19. Milestone
@@ -81,6 +81,6 @@ Pagination dan perbedaan preview/PDF: renderer bersama dan tes. Data hilang: per
 ## 21. Monetisasi
 Bukan prioritas; opsi masa depan premium template, AI, cloud, domain publik, institusi, donasi. Fitur inti gratis; tidak memaksa pembayaran setelah pengguna mengisi CV.
 ## 22. Definition of Done
-Semua F wajib selesai dengan bukti; enam template, seluruh konfigurasi yang didukung, tanpa kehilangan data, PDF A4 multihalaman dan teks dapat diseleksi, responsif, privacy policy dan HTTPS, tidak ada critical bug yang diketahui, akses publik dengan izin pemilik dan kanal feedback. Verifikasi aktual dicatat di TASKS.
+Semua F wajib selesai dengan bukti; sebelas template, seluruh konfigurasi yang didukung, tanpa kehilangan data, PDF A4 multihalaman dan teks dapat diseleksi, responsif, privacy policy dan HTTPS, tidak ada critical bug yang diketahui, akses publik dengan izin pemilik dan kanal feedback. Verifikasi aktual dicatat di TASKS.
 ## 23. Visi lanjutan
 Platform persiapan karier berdasarkan kebutuhan pengguna nyata, tanpa memperluas MVP diam-diam.
