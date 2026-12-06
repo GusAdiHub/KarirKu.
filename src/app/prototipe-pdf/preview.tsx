@@ -2,6 +2,7 @@
 
 import { pdf } from "@react-pdf/renderer";
 import { useEffect, useState } from "react";
+import { Select } from "../../components/ui/select";
 import { pdfFilename } from "../../features/cv/rendering/pdf-filename";
 import { PrototypeDocument, registerPrototypeFont } from "./document";
 import { samples } from "./fixtures";
@@ -55,9 +56,8 @@ export default function PreviewPrototype() {
     <section aria-label="Pembuatan PDF" className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="pdf-sample">Data uji</label>
-        <select
+        <Select
           id="pdf-sample"
-          className="rounded border px-2 py-1"
           value={request.sample.id}
           onChange={(event) => {
             const sample = samples.find(
@@ -71,7 +71,7 @@ export default function PreviewPrototype() {
               {label}
             </option>
           ))}
-        </select>
+        </Select>
         {ready && (
           <a
             className="rounded border px-3 py-1 underline"

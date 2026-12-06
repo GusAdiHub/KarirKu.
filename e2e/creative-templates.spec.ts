@@ -5,8 +5,10 @@ import { promisify } from "node:util";
 import { expect, test, type Page } from "@playwright/test";
 
 const name = "Bima Fiktif";
-const filename = "CV_Bima_Fiktif.pdf";
+const filename = "cv_Bima Fiktif.pdf";
 const portfolio = "https://example.com/a";
+const linkedin = "https://example.com/linkedin-sintetis";
+const github = "https://github.com/profil-sintetis";
 const summary = "Résumé sintetis, Việt dan Łódź.";
 const paragraphs = Array.from(
   { length: 36 },
@@ -19,6 +21,13 @@ test.use({ channel: "chromium" });
 async function chooseTemplate(page: Page, name: string) {
   await page.getByRole("button", { name: "Template", exact: true }).click();
   await page.getByRole("radio", { name, exact: true }).check();
+}
+
+async function openDownloadOptions(page: Page) {
+  await page.getByRole("button", { name: "Unduh PDF", exact: true }).click();
+  const options = page.getByRole("group", { name: "Pilihan unduhan PDF" });
+  await expect(options).toBeVisible();
+  return options;
 }
 
 async function previewBytes(page: Page, source: string) {
@@ -51,6 +60,17 @@ for (const [template, nameColor, headingColor] of [
     await page
       .getByRole("textbox", { name: "Tautan portofolio", exact: true })
       .fill(portfolio);
+    if (template === "Studio") {
+      await page
+        .getByRole("textbox", { name: "Tautan LinkedIn", exact: true })
+        .fill(linkedin);
+      await page
+        .getByRole("textbox", {
+          name: "Tautan tambahan (opsional)",
+          exact: true,
+        })
+        .fill(github);
+    }
     await page
       .getByRole("textbox", { name: "Ringkasan", exact: true })
       .fill(summary);
@@ -60,6 +80,19 @@ for (const [template, nameColor, headingColor] of [
     await page
       .getByRole("textbox", { name: "Jabatan", exact: true })
       .fill("Peran Sintetis");
+    const studioExperienceRows = [
+      "Peran Sintetis",
+      "Perusahaan Contoh",
+      "Mulai Agustus 2026",
+    ];
+    if (template === "Studio") {
+      await page
+        .getByRole("textbox", { name: "Perusahaan atau instansi", exact: true })
+        .fill(studioExperienceRows[1]);
+      await page
+        .getByRole("textbox", { name: "Tanggal mulai kerja", exact: true })
+        .fill("2026-08");
+    }
     await page
       .getByRole("textbox", { name: "Deskripsi pekerjaan", exact: true })
       .fill(paragraphs.join("\n\n"));
@@ -71,9 +104,11 @@ for (const [template, nameColor, headingColor] of [
       .fill("Peran Magang Sintetis");
     await chooseTemplate(page, template);
 
+    const downloadScope =
+      template === "Studio" ? await openDownloadOptions(page) : page;
     const preview = page.getByTitle(`Pratinjau PDF CV ${template}`);
-    const downloadLink = page.getByRole("link", {
-      name: "Unduh PDF",
+    const downloadLink = downloadScope.getByRole("link", {
+      name: template === "Studio" ? "Unduh PDF Softcopy" : "Unduh PDF",
       exact: true,
     });
     await expect(preview).toBeVisible({ timeout: 15_000 });
@@ -104,18 +139,37 @@ for (const [template, nameColor, headingColor] of [
           [name]: nameColor,
           Ringkasan: headingColor,
         },
+        firstPageRows: template === "Studio" ? studioExperienceRows : undefined,
         readingOrder: [
-          ...(template === "Harbor" ? [portfolio, name] : [name, portfolio]),
+          ...(template === "Studio"
+            ? [name, "Tautan profil", "LinkedIn · GitHub · Portofolio"]
+            : template === "Harbor"
+              ? [portfolio, name]
+              : [name, portfolio]),
           "Ringkasan",
           summary,
           "Pengalaman Kerja",
-          "Peran Sintetis",
+          ...(template === "Studio"
+            ? studioExperienceRows
+            : ["Peran Sintetis"]),
           ...paragraphs,
           "Pengalaman Magang",
           "Peran Magang Sintetis",
         ],
-        links: [portfolio],
-        excludedText: ["Sertifikasi"],
+        links:
+          template === "Studio" ? [linkedin, github, portfolio] : [portfolio],
+        linkLabels:
+          template === "Studio"
+            ? {
+                [linkedin]: "LinkedIn",
+                [github]: "GitHub",
+                [portfolio]: "Portofolio",
+              }
+            : undefined,
+        excludedText:
+          template === "Studio"
+            ? ["Sertifikasi", linkedin, github, portfolio]
+            : ["Sertifikasi"],
       }),
     );
     if (process.platform === "darwin") {
@@ -133,6 +187,326 @@ for (const [template, nameColor, headingColor] of [
     }
   });
 }
+
+test("Harbor mempertahankan kata utuh di sidebar dan merapikan lanjutan poin", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    process.platform !== "darwin",
+    "Pemeriksaan tata letak PDF memakai PDFKit.",
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/builder");
+  await page
+    .getByRole("textbox", { name: "Nama lengkap", exact: true })
+    .fill(name);
+  await page
+    .getByRole("button", { name: "Tambah keterampilan", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Nama keterampilan", exact: true })
+    .fill("Manajemen Dokumentasi Teknis");
+  await page
+    .getByRole("button", { name: "Tambah pengalaman", exact: true })
+    .click();
+  const bullet =
+    "Mendokumentasikan alur kerja, mengatur pengujian dan memastikan hasil survei dapat dilanjutkan anggota tim berikutnya.";
+  await page
+    .getByRole("textbox", { name: "Pencapaian", exact: true })
+    .fill(bullet);
+  await chooseTemplate(page, "Harbor");
+  await page.getByRole("button", { name: "Tampilan", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Margin", exact: true })
+    .selectOption("20");
+  await page
+    .getByRole("combobox", { name: "Ukuran teks", exact: true })
+    .selectOption("12");
+  const link = page.getByRole("link", { name: "Unduh PDF", exact: true });
+  const downloaded = page.waitForEvent("download");
+  await link.click();
+  const path = testInfo.outputPath(filename);
+  await (await downloaded).saveAs(path);
+  const expectedFile = testInfo.outputPath("ekspektasi-pemenggalan.json");
+  await writeFile(
+    expectedFile,
+    JSON.stringify({
+      filename,
+      minPages: 1,
+      readingOrder: [
+        "Keterampilan",
+        "Manajemen Dokumentasi Teknis",
+        name,
+        "Pengalaman Kerja",
+        bullet,
+      ],
+      hangingBulletStart: "• Mendokumentasikan",
+      links: [],
+      excludedText: [],
+    }),
+  );
+  const { stdout } = await promisify(execFile)(
+    "swift",
+    [resolve("scripts/verify-classic-pdf.swift"), path, expectedFile],
+    { timeout: 30_000 },
+  );
+  console.log(stdout.trim());
+});
+
+test("Studio menjaga tautan proyek pendek bersama konteksnya saat berganti halaman", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    process.platform !== "darwin",
+    "Pemeriksaan tata letak PDF memakai PDFKit.",
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/builder");
+  await page
+    .getByRole("textbox", { name: "Nama lengkap", exact: true })
+    .fill("Ayu Fiktif");
+  await page
+    .getByRole("textbox", { name: "Posisi atau bidang", exact: true })
+    .fill("Asisten Peneliti");
+  await page
+    .getByRole("textbox", { name: "Ringkasan", exact: true })
+    .fill("Catatan sintetis untuk mengisi ruang halaman PDF.\n".repeat(34));
+  await page
+    .getByRole("button", { name: "Tambah proyek", exact: true })
+    .click();
+  const project = "Proyek Sintetis";
+  const closing = "Kalimat penutup menerangkan hasil survei.";
+  const url = "https://example.com/proyek-sintetis";
+  const repoUrl = "https://example.com/repositori-sintetis";
+  const credentialUrl = "https://example.com/kredensial-sintetis";
+  await page
+    .getByRole("textbox", { name: "Nama proyek", exact: true })
+    .fill(project);
+  await page
+    .getByRole("textbox", { name: "Peran dalam proyek", exact: true })
+    .fill("Pewawancara");
+  await page
+    .getByRole("textbox", { name: "Alat atau metode (opsional)", exact: true })
+    .fill("Survei lapangan");
+  await page
+    .getByRole("textbox", { name: "Deskripsi proyek", exact: true })
+    .fill(`Deskripsi proyek sintetis terdiri dari dua baris.\n${closing}`);
+  await page
+    .getByRole("textbox", { name: "Tautan proyek", exact: true })
+    .fill(url);
+  await page
+    .getByRole("textbox", { name: "Tautan pendukung (opsional)", exact: true })
+    .fill(repoUrl);
+  await page
+    .getByRole("button", { name: "Tambah sertifikasi", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Nama sertifikasi", exact: true })
+    .fill("Sertifikat Sintetis");
+  await page
+    .getByRole("textbox", { name: "Tanggal terbit", exact: true })
+    .fill("2025-08");
+  await page
+    .getByRole("textbox", { name: "Tautan kredensial (opsional)", exact: true })
+    .fill(credentialUrl);
+  await chooseTemplate(page, "Studio");
+
+  const options = await openDownloadOptions(page);
+  const preview = page.getByTitle("Pratinjau PDF CV Studio");
+  const link = options.getByRole("link", {
+    name: "Unduh PDF Softcopy",
+    exact: true,
+  });
+  await expect(preview).toBeVisible();
+  const source = (await preview.getAttribute("src"))?.split("#")[0];
+  await expect(link).toHaveAttribute("href", source ?? "");
+  const downloaded = page.waitForEvent("download");
+  await link.click();
+  const file = await downloaded;
+  const path = testInfo.outputPath(file.suggestedFilename());
+  await file.saveAs(path);
+  const expectedFile = testInfo.outputPath("ekspektasi-proyek.json");
+  await writeFile(
+    expectedFile,
+    JSON.stringify({
+      filename: file.suggestedFilename(),
+      minPages: 2,
+      readingOrder: [
+        project,
+        "Pewawancara · Survei lapangan",
+        closing,
+        "Lihat proyek · Tautan pendukung",
+        "Sertifikat Sintetis",
+        "Lihat kredensial",
+      ],
+      samePageText: [
+        `Proyek ${project}`,
+        closing,
+        "Lihat proyek · Tautan pendukung",
+      ],
+      links: [url, repoUrl, credentialUrl],
+      linkLabels: {
+        [url]: "Lihat proyek",
+        [repoUrl]: "Tautan pendukung",
+        [credentialUrl]: "Lihat kredensial",
+      },
+      excludedText: [url, repoUrl, credentialUrl],
+    }),
+  );
+  const { stdout } = await promisify(execFile)(
+    "swift",
+    [resolve("scripts/verify-classic-pdf.swift"), path, expectedFile],
+    { timeout: 30_000 },
+  );
+  console.log(stdout.trim());
+});
+
+test("Studio menyediakan pratinjau dan unduhan dua versi yang dapat dipilih terpisah", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/builder");
+  await page
+    .getByRole("textbox", { name: "Nama lengkap", exact: true })
+    .fill(name);
+  const profile = "https://example.com/katalog-usaha";
+  await page
+    .getByRole("textbox", { name: "Tautan tambahan (opsional)", exact: true })
+    .fill(profile);
+  const projectUrl = "https://example.com/proyek-uji";
+  const credentialUrl = "https://example.com/kredensial-uji";
+  await page
+    .getByRole("button", { name: "Tambah proyek", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Nama proyek", exact: true })
+    .fill("Proyek Fiktif");
+  await page
+    .getByRole("textbox", { name: "Tautan proyek", exact: true })
+    .fill(projectUrl);
+  await page
+    .getByRole("button", { name: "Tambah sertifikasi", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Nama sertifikasi", exact: true })
+    .fill("Sertifikat Fiktif");
+  await page
+    .getByRole("textbox", { name: "Tautan kredensial (opsional)", exact: true })
+    .fill(credentialUrl);
+  await chooseTemplate(page, "Studio");
+
+  await page.getByRole("button", { name: "Tampilan", exact: true }).click();
+  const pane = page.getByRole("region", { name: "Pratinjau CV" });
+  const version = pane.getByRole("combobox", {
+    name: "Versi pratinjau",
+    exact: true,
+  });
+  await expect(version).toHaveValue("digital");
+  const preview = pane.getByTitle("Pratinjau PDF CV Studio");
+  await expect(preview).toBeVisible();
+  const digitalSource = (await preview.getAttribute("src"))!;
+  const options = await openDownloadOptions(page);
+  const softcopy = options.getByRole("link", {
+    name: "Unduh PDF Softcopy",
+    exact: true,
+  });
+  const hardcopy = options.getByRole("link", {
+    name: "Unduh PDF Hardcopy",
+    exact: true,
+  });
+  await expect(softcopy).toHaveAttribute("download", filename);
+  await expect(hardcopy).toHaveAttribute("download", filename);
+  await expect(softcopy).toHaveAttribute("href", digitalSource.split("#")[0]);
+  await expect(hardcopy).toHaveAttribute("href", /^blob:/);
+  await expect(hardcopy).not.toHaveAttribute(
+    "href",
+    digitalSource.split("#")[0],
+  );
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    hardcopy.click(),
+  ]);
+  expect(file.suggestedFilename()).toBe(filename);
+  const path = testInfo.outputPath(file.suggestedFilename());
+  await file.saveAs(path);
+  await expect(preview).toHaveAttribute("src", digitalSource);
+
+  if (process.platform === "darwin") {
+    const expectedFile = testInfo.outputPath("ekspektasi-cetak.json");
+    await writeFile(
+      expectedFile,
+      JSON.stringify({
+        filename: file.suggestedFilename(),
+        minPages: 1,
+        readingOrder: [
+          "Tautan profil",
+          "Tautan tambahan",
+          "Proyek Fiktif",
+          "Tautan proyek",
+          "Sertifikat Fiktif",
+          "Lihat kredensial",
+        ],
+        links: [profile, projectUrl, credentialUrl],
+        linkLabels: {
+          [profile]: "Tautan tambahan",
+          [projectUrl]: "Tautan proyek",
+          [credentialUrl]: "Lihat kredensial",
+        },
+        qrCodes: [profile, projectUrl, credentialUrl],
+        excludedText: [profile, projectUrl, credentialUrl, "Lihat proyek"],
+      }),
+    );
+    const { stdout } = await promisify(execFile)(
+      "swift",
+      [resolve("scripts/verify-classic-pdf.swift"), path, expectedFile],
+      { timeout: 30_000 },
+    );
+    console.log(stdout.trim());
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(options).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Unduh PDF", exact: true }),
+  ).toBeFocused();
+  await version.selectOption({ label: "Hardcopy" });
+  await expect(version).toHaveValue("print");
+  await expect(preview).toHaveAttribute("src", /^blob:/);
+  await expect(preview).not.toHaveAttribute("src", digitalSource);
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(
+    "Tersimpan di perangkat",
+  );
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.reload();
+  await page
+    .getByRole("group", { name: "Mode editor" })
+    .getByRole("button", { name: "Pratinjau", exact: true })
+    .click();
+  await expect(version).toHaveValue("print");
+  await expect(preview).toBeVisible();
+  const hardcopySource = (await preview.getAttribute("src"))!;
+  await openDownloadOptions(page);
+  await expect(hardcopy).toHaveAttribute("href", hardcopySource.split("#")[0]);
+  await expect(softcopy).toBeInViewport();
+  const softcopyHref = (await softcopy.getAttribute("href"))!;
+  const softcopyBytes = await previewBytes(page, softcopyHref);
+  const [digitalFile] = await Promise.all([
+    page.waitForEvent("download"),
+    softcopy.click(),
+  ]);
+  const digitalPath = testInfo.outputPath(
+    "softcopy",
+    digitalFile.suggestedFilename(),
+  );
+  await digitalFile.saveAs(digitalPath);
+  expect((await readFile(digitalPath)).equals(softcopyBytes)).toBe(true);
+  await expect(version).toHaveValue("print");
+  await expect(preview).toHaveAttribute("src", hardcopySource);
+  await pane
+    .getByRole("heading", { name: "Pratinjau CV", exact: true })
+    .click();
+  await expect(options).toBeHidden();
+});
 
 test("foto dinormalisasi dan disimpan di perangkat, terlihat sesuai preferensi, lalu bisa dihapus", async ({
   page,

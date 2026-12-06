@@ -6,16 +6,17 @@ import {
 
 const descriptions: Record<AvailableTemplateId, string> = {
   "ats-classic":
-    "Satu kolom hitam putih dengan pengalaman kerja di bagian awal.",
+    "Satu kolom hitam putih dengan pengalaman kerja di awal. Lihat contoh CV staf administrasi.",
   "fresh-graduate":
-    "Pendidikan dan organisasi didahulukan. Pengalaman kerja opsional.",
+    "Pendidikan dan organisasi didahulukan. Lihat contoh CV lulusan SMK dengan pengalaman PKL.",
   "minimal-professional":
     "Judul bagian beraksen warna dan ruang yang lapang di antara bagian.",
   executive:
     "Header berwarna menonjolkan identitas dan kontak dalam tata letak satu kolom.",
   horizon:
     "Kontak dan keterampilan di sidebar kiri, dengan isi utama di kolom kanan.",
-  metro: "Satu kolom yang rapi dengan garis tegas dan aksen teal.",
+  metro:
+    "Satu kolom dengan garis tegas dan aksen teal. Lihat contoh CV barista.",
   harbor:
     "Dua kolom dengan panel biru gelap untuk foto, kontak, pendidikan, dan keterampilan.",
   studio:

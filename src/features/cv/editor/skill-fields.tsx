@@ -1,3 +1,4 @@
+import { Select } from "../../../components/ui/select";
 import { skillSchema, type Resume } from "../model/resume";
 import type { ResumeAction } from "../store/resume-reducer";
 import { EntrySection } from "./entry-section";
@@ -70,6 +71,7 @@ export function SkillFields({
             <ValidatedTextField
               id={`${panelId}-name`}
               label="Nama keterampilan"
+              hint="Misalnya layanan pelanggan, pembukuan, atau Bahasa Inggris."
               schema={skillSchema.shape.name}
               savedValue={entry.name ?? ""}
               onValidChange={(name) => update({ name })}
@@ -81,9 +83,8 @@ export function SkillFields({
               >
                 Kategori keterampilan
               </label>
-              <select
+              <Select
                 id={`${panelId}-category`}
-                className="ui-input"
                 value={entry.category ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -101,7 +102,7 @@ export function SkillFields({
                     {categoryLabels[value]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </>
         );

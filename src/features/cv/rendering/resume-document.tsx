@@ -5,6 +5,7 @@ import {
 } from "@react-pdf/renderer";
 import type { ReactElement } from "react";
 import {
+  documentPaperSizes,
   templatePreferencesSchema,
   type SectionId,
   type TemplateId,
@@ -23,7 +24,8 @@ type LayoutProps = {
   preferences: TemplatePreferences;
   sections: readonly SectionId[];
   colors: ReturnType<typeof resolveDocumentColors>;
-  pageSize: "A4";
+  pageSize: NonNullable<PageProps["size"]>;
+  paperWidthMm: number;
 };
 
 export type ResumePdfLayout = (
@@ -44,6 +46,8 @@ export function createResumeDocument(
     templateId,
     preferences.sectionOrder,
   ).filter((section) => !hidden.has(section));
+  const [paperWidthMm, paperHeightMm] =
+    documentPaperSizes[resume.design.paperSize];
 
   return (
     <Document title={resume.title.trim() || "CV"}>
@@ -53,7 +57,8 @@ export function createResumeDocument(
         preferences,
         sections,
         colors: resolveDocumentColors(templateId, preferences.accentColor),
-        pageSize: "A4",
+        pageSize: { width: `${paperWidthMm}mm`, height: `${paperHeightMm}mm` },
+        paperWidthMm,
       })}
     </Document>
   );

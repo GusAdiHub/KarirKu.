@@ -52,6 +52,9 @@ export function useResumePreview(resume: Resume | null, photo?: Blob) {
 
   return {
     url: visible?.url,
+    pdfVersion:
+      visible?.request.resume.design.preferences.studio?.pdfVersion ??
+      "digital",
     templateName: visible
       ? templateRegistry[
           resolveAvailableTemplate(visible.request.resume.design.templateId)

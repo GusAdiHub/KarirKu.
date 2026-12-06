@@ -1,6 +1,7 @@
 import {
   resumeDesignSchema,
   templatePreferencesSchema,
+  type DocumentPaperSize,
   type SectionId,
   type TemplateId,
   type TemplatePreferences,
@@ -33,6 +34,7 @@ export type ResumeAction = { updatedAt: string } & (
   | { type: "setTitle"; title: string }
   | { type: "updatePersonal"; fields: Partial<Resume["personal"]> }
   | { type: "selectTemplate"; templateId: TemplateId }
+  | { type: "setPaperSize"; paperSize: DocumentPaperSize }
   | { type: "setPhotoReference"; photoRef?: string }
   | {
       type: "updateDocumentStyle";
@@ -46,6 +48,7 @@ export type ResumeAction = { updatedAt: string } & (
           | "accentColor"
           | "fontFamily"
           | "photoVisible"
+          | "pdfVersion"
         >
       >;
     }
@@ -153,6 +156,14 @@ export function resumeReducer(resume: Resume, action: ResumeAction): Resume {
           templateId: resumeDesignSchema.shape.templateId.parse(
             action.templateId,
           ),
+        },
+      });
+    case "setPaperSize":
+      if (action.paperSize === resume.design.paperSize) return resume;
+      return commit({
+        design: {
+          ...resume.design,
+          paperSize: resumeDesignSchema.shape.paperSize.parse(action.paperSize),
         },
       });
     case "updateDocumentStyle":

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("dua proyek menyimpan detail dan daftar teknologi secara terpisah", async ({
+test("dua proyek menyimpan detail dan alat atau metode secara terpisah", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -13,9 +13,11 @@ test("dua proyek menyimpan detail dan daftar teknologi secara terpisah", async (
   await add.click();
   await expect(field("Nama proyek")).toBeFocused();
   await field("Nama proyek").fill("Proyek Sintetis A");
-  await field("Peran dalam proyek").fill("Pengembang");
+  await field("Peran dalam proyek").fill("Koordinator");
   await field("Deskripsi proyek").fill("Deskripsi proyek sintetis.");
-  await field("Teknologi").fill("TypeScript\n\n  CSS ");
+  await field("Alat atau metode (opsional)").fill(
+    "Excel\n\n  Survei lapangan ",
+  );
   const first = region.getByRole("button", {
     name: "Proyek Sintetis A",
     exact: true,
@@ -23,7 +25,7 @@ test("dua proyek menyimpan detail dan daftar teknologi secara terpisah", async (
 
   await add.click();
   await field("Nama proyek").fill("Proyek Sintetis B");
-  await field("Teknologi").fill("SQLite");
+  await field("Alat atau metode (opsional)").fill("Wawancara");
   const second = region.getByRole("button", {
     name: "Proyek Sintetis B",
     exact: true,
@@ -32,19 +34,21 @@ test("dua proyek menyimpan detail dan daftar teknologi secara terpisah", async (
 
   await page.reload();
   await first.click();
-  await expect(field("Peran dalam proyek")).toHaveValue("Pengembang");
+  await expect(field("Peran dalam proyek")).toHaveValue("Koordinator");
   await expect(field("Deskripsi proyek")).toHaveValue(
     "Deskripsi proyek sintetis.",
   );
-  await expect(field("Teknologi")).toHaveValue("TypeScript\nCSS");
+  await expect(field("Alat atau metode (opsional)")).toHaveValue(
+    "Excel\nSurvei lapangan",
+  );
   await second.click();
-  await expect(field("Teknologi")).toHaveValue("SQLite");
+  await expect(field("Alat atau metode (opsional)")).toHaveValue("Wawancara");
   await expect(field("Peran dalam proyek")).toHaveValue("");
-  await field("Teknologi").fill("PostgreSQL");
+  await field("Alat atau metode (opsional)").fill("Observasi");
   await expect(status).toHaveText("Tersimpan di perangkat");
   await page.reload();
   await second.click();
-  await expect(field("Teknologi")).toHaveValue("PostgreSQL");
+  await expect(field("Alat atau metode (opsional)")).toHaveValue("Observasi");
 
   await region.getByRole("button", { name: "Hapus proyek" }).click();
   await page
@@ -58,7 +62,7 @@ test("dua proyek menyimpan detail dan daftar teknologi secara terpisah", async (
   await expect(second).toHaveCount(0);
 });
 
-test("tautan proyek dan repositori menolak nilai yang tidak valid", async ({
+test("tautan proyek dan pendukung menolak nilai yang tidak valid", async ({
   page,
 }) => {
   await page.goto("/builder");
@@ -68,7 +72,7 @@ test("tautan proyek dan repositori menolak nilai yang tidak valid", async ({
     exact: true,
   });
   const repository = region.getByRole("textbox", {
-    name: "Tautan repositori",
+    name: "Tautan pendukung (opsional)",
     exact: true,
   });
   const status = page.getByRole("main").getByRole("status");

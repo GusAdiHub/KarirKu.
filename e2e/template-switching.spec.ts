@@ -44,7 +44,22 @@ test("sebelas template menampilkan draf yang sama dan mengekspos pengaturan sesu
     await expect(preview).toBeVisible();
     const source = await preview.getAttribute("src");
     expect(source).toBeTruthy();
-    await expect(download).toHaveAttribute("href", source!.split("#")[0]);
+    const url = source!.split("#")[0];
+    if (template === "Studio") {
+      await page
+        .getByRole("button", { name: "Unduh PDF", exact: true })
+        .click();
+      const options = page.getByRole("group", {
+        name: "Pilihan unduhan PDF",
+      });
+      await expect(
+        options.getByRole("link", { name: "Unduh PDF Softcopy", exact: true }),
+      ).toHaveAttribute("href", url);
+      await page.keyboard.press("Escape");
+      await expect(options).toBeHidden();
+    } else {
+      await expect(download).toHaveAttribute("href", url);
+    }
     await appearance.click();
     await expect(
       page.getByRole("combobox", { name: "Font dokumen", exact: true }),

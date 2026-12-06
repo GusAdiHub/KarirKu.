@@ -22,6 +22,7 @@ import { ExperienceFields } from "./experience-fields";
 import { OrganizationFields } from "./organization-fields";
 import { PersonalFields } from "./personal-fields";
 import { PdfDownload } from "./pdf-download";
+import { PdfDownloadOptions } from "./pdf-download-options";
 import { PhotoSettings } from "./photo-settings";
 import { ProjectFields } from "./project-fields";
 import { SectionSettings } from "./section-settings";
@@ -74,6 +75,7 @@ export function EditorWorkspace() {
   const templateId = resolveAvailableTemplate(
     draft.resume?.design.templateId ?? "ats-classic",
   );
+  const name = draft.resume?.personal.fullName?.trim();
   const [panel, setPanel] = useState<Panel>("content");
   const [invalidFields, setInvalidFields] = useState<ReadonlySet<string>>(
     new Set(),
@@ -133,7 +135,7 @@ export function EditorWorkspace() {
     : statusLabels[draft.status];
 
   return (
-    <main className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+    <main className="flex h-dvh min-h-[28rem] flex-col overflow-clip lg:min-h-0">
       <header className="shrink-0 border-b border-border bg-surface">
         <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
           <Link
@@ -196,12 +198,19 @@ export function EditorWorkspace() {
           >
             Pratinjau
           </Button>
-          {canEditTitle && (
-            <PdfDownload
-              name={draft.resume?.personal.fullName}
-              preview={pdfPreview}
-            />
-          )}
+          {canEditTitle &&
+            draft.resume &&
+            (templateId === "studio" && name ? (
+              <PdfDownloadOptions
+                key={draft.resume.id}
+                resume={draft.resume}
+                photo={draft.photo}
+                preview={pdfPreview}
+                fullName={name}
+              />
+            ) : (
+              <PdfDownload name={name} preview={pdfPreview} />
+            ))}
         </div>
         <p
           aria-live="polite"
@@ -218,7 +227,7 @@ export function EditorWorkspace() {
       <div
         role="group"
         aria-label="Mode editor"
-        className="grid grid-cols-2 gap-2 border-b border-border bg-surface p-2 lg:hidden"
+        className="grid shrink-0 grid-cols-2 gap-2 border-b border-border bg-surface p-2 lg:hidden"
       >
         <Button
           variant={mode === "edit" ? "primary" : "secondary"}
@@ -238,22 +247,22 @@ export function EditorWorkspace() {
         </Button>
       </div>
 
-      <div className="grid min-w-0 flex-1 lg:min-h-0 lg:grid-cols-[27rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[29rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[27rem_minmax(0,1fr)] xl:grid-cols-[29rem_minmax(0,1fr)]">
         <section
           id="workspace-edit"
           aria-label="Pengaturan CV"
-          className={`min-w-0 border-border lg:grid lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:border-r ${mode === "preview" ? "hidden" : ""}`}
+          className={`min-w-0 grid-rows-[auto_minmax(0,1fr)] border-border lg:grid lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:border-r ${mode === "preview" ? "hidden" : "grid"}`}
         >
           <div
             role="group"
             aria-label="Bagian editor"
-            className="grid grid-cols-4 gap-1 border-b border-border bg-surface p-2 lg:flex lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-1"
+            className="grid grid-cols-4 gap-1 border-b border-border bg-canvas px-2 py-1.5 lg:flex lg:flex-col lg:gap-2 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-1.5 lg:py-3"
           >
             {panels.map((item) => (
-              <Button
+              <button
                 key={item}
-                variant="tertiary"
-                className="shrink-0 px-1 text-caption aria-pressed:bg-selected lg:px-0 lg:whitespace-nowrap"
+                type="button"
+                className="editor-nav-item"
                 aria-pressed={panel === item}
                 aria-controls="workspace-panel"
                 onClick={() => {
@@ -262,20 +271,29 @@ export function EditorWorkspace() {
                   setPanel(item);
                 }}
               >
-                {panelLabels[item]}
-              </Button>
+                <span
+                  className="editor-nav-icon"
+                  data-icon={item}
+                  aria-hidden="true"
+                />
+                <span>{panelLabels[item]}</span>
+              </button>
             ))}
-            <Link
-              href="/guide"
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control px-1 text-caption font-semibold text-primary hover:bg-selected lg:whitespace-nowrap"
-            >
-              Bantuan
+            <Link href="/guide" className="editor-nav-item lg:mt-auto">
+              <span
+                className="editor-nav-icon"
+                data-icon="help"
+                aria-hidden="true"
+              >
+                ?
+              </span>
+              <span>Bantuan</span>
             </Link>
           </div>
           <div
             id="workspace-panel"
             ref={editorPanel}
-            className="min-w-0 space-y-3 bg-surface px-4 py-6 lg:overflow-y-auto lg:px-6"
+            className="min-w-0 space-y-3 overflow-y-auto overscroll-y-contain bg-surface px-4 py-6 lg:px-6"
           >
             <h2 className="text-h3">{panelLabels[panel]}</h2>
             <div hidden={panel !== "content"}>
@@ -401,7 +419,7 @@ export function EditorWorkspace() {
           ref={preview}
           tabIndex={-1}
           aria-labelledby="workspace-preview-heading"
-          className={`min-w-0 bg-preview-canvas px-4 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:block lg:overflow-y-auto lg:px-8 ${mode === "edit" ? "hidden" : ""}`}
+          className={`min-w-0 overflow-y-auto overscroll-y-contain bg-preview-canvas px-4 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:block lg:px-8 ${mode === "edit" ? "hidden" : ""}`}
         >
           <h2 id="workspace-preview-heading" className="text-h3">
             Pratinjau CV
@@ -410,6 +428,22 @@ export function EditorWorkspace() {
             key={draft.resume?.id}
             resume={previewResume}
             preview={pdfPreview}
+            pdfVersions={
+              templateId === "studio"
+                ? {
+                    selected:
+                      draft.resume?.design.preferences.studio?.pdfVersion ??
+                      "digital",
+                    onChange: (pdfVersion) =>
+                      session.current?.dispatch({
+                        type: "updateDocumentStyle",
+                        forTemplate: "studio",
+                        style: { pdfVersion },
+                        updatedAt: new Date().toISOString(),
+                      }),
+                  }
+                : undefined
+            }
           />
         </section>
       </div>

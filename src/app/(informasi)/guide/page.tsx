@@ -25,6 +25,27 @@ export default function GuidePage() {
         </p>
       </section>
       <section>
+        <h2>Pilih contoh sesuai pengalamanmu</h2>
+        <ul>
+          <li>
+            Pelajar dan lulusan baru bisa menulis tugas praktik, PKL, atau
+            kegiatan organisasi.
+          </li>
+          <li>
+            Pelamar kerja bisa menulis pengalaman melayani pelanggan, mengurus
+            administrasi, atau mengajar.
+          </li>
+          <li>
+            Pekerja lepas dan pemilik usaha bisa menulis pekerjaan untuk klien,
+            hasil penjualan, atau contoh karya.
+          </li>
+          <li>
+            Saat pindah bidang, pilih keterampilan yang bisa dipakai di posisi
+            baru, seperti koordinasi tim atau pengelolaan jadwal.
+          </li>
+        </ul>
+      </section>
+      <section>
         <h2>Tulis kontribusi yang konkret</h2>
         <p>
           Jelaskan tindakanmu, konteks pekerjaan, dan hasilnya. Sertakan angka

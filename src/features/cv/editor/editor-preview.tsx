@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "../../../components/ui/button";
+import { Select } from "../../../components/ui/select";
+import {
+  documentPdfVersionSchema,
+  type TemplatePreferences,
+} from "../model/design";
 import type { Resume } from "../model/resume";
 import type { useResumePreview } from "../rendering/use-resume-preview";
 
@@ -13,47 +18,94 @@ const zoomOptions = [
   ["zoom=150", "150%"],
 ];
 
+const pdfVersionOptions = [
+  ["digital", "Softcopy"],
+  ["print", "Hardcopy"],
+] as const;
+
 export function EditorPreview({
   resume,
   preview,
+  pdfVersions,
 }: {
   resume: Resume | null;
   preview: ReturnType<typeof useResumePreview>;
+  pdfVersions?: {
+    selected: NonNullable<TemplatePreferences["pdfVersion"]>;
+    onChange: (version: NonNullable<TemplatePreferences["pdfVersion"]>) => void;
+  };
 }) {
   const [zoom, setZoom] = useState(zoomOptions[0][0]);
-  const { url, templateName, loading, failed, retry } = preview;
+  const zoomId = useId();
+  const { templateName, loading, failed, retry } = preview;
+  const url =
+    pdfVersions &&
+    (templateName !== "Studio" || preview.pdfVersion !== pdfVersions.selected)
+      ? undefined
+      : preview.url;
   const source = url ? `${url}#${zoom}` : undefined;
   const embedsPdf = Boolean(source && navigator.pdfViewerEnabled !== false);
 
   return (
     <div className="mt-4 space-y-3">
-      {source && (
+      {(pdfVersions || source) && (
         <div className="flex flex-wrap items-end gap-3">
-          <div className="grid gap-1">
-            <label htmlFor="preview-zoom" className="text-small font-semibold">
-              Pembesaran
-            </label>
-            <select
-              id="preview-zoom"
-              className="ui-input"
-              value={zoom}
-              onChange={(event) => setZoom(event.target.value)}
-            >
-              {zoomOptions.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <a
-            href={source}
-            target="_blank"
-            rel="noreferrer"
-            className="ui-button border-input-border bg-surface text-ink hover:bg-selected"
+          <div
+            className={
+              pdfVersions
+                ? "grid w-full min-w-0 grid-cols-2 gap-3 sm:w-auto sm:grid-cols-[9rem_9rem]"
+                : "grid w-36"
+            }
           >
-            Buka pratinjau di tab baru
-          </a>
+            {pdfVersions && (
+              <label className="grid min-w-0 gap-1 text-small font-semibold">
+                Versi pratinjau
+                <Select
+                  value={pdfVersions.selected}
+                  onChange={(event) => {
+                    const version = documentPdfVersionSchema.safeParse(
+                      event.target.value,
+                    );
+                    if (version.success) pdfVersions.onChange(version.data);
+                  }}
+                >
+                  {pdfVersionOptions.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            )}
+            {source && (
+              <div className="grid min-w-0 gap-1">
+                <label htmlFor={zoomId} className="text-small font-semibold">
+                  Pembesaran
+                </label>
+                <Select
+                  id={zoomId}
+                  value={zoom}
+                  onChange={(event) => setZoom(event.target.value)}
+                >
+                  {zoomOptions.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+          </div>
+          {source && (
+            <a
+              href={source}
+              target="_blank"
+              rel="noreferrer"
+              className="ui-button border-input-border bg-surface text-ink hover:bg-selected"
+            >
+              Buka pratinjau di tab baru
+            </a>
+          )}
         </div>
       )}
       {!resume && (

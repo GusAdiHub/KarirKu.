@@ -18,14 +18,14 @@ test("pengalaman kerja dan magang tersimpan terpisah dan dapat dihapus", async (
   const status = page.getByRole("main").getByRole("status");
   const outcomes = "Pencapaian sintetis pertama.\nPencapaian sintetis kedua.";
   await add.click();
-  await expect(field("Perusahaan")).toBeFocused();
-  await field("Perusahaan").fill("Perusahaan Sintetis A");
+  await expect(field("Perusahaan atau instansi")).toBeFocused();
+  await field("Perusahaan atau instansi").fill("Perusahaan Sintetis A");
   await field("Jabatan").fill("Staf");
   await field("Pencapaian").fill(outcomes);
   const first = section.getByRole("button", { name: "Perusahaan Sintetis A" });
   await add.click();
   await expect(first).toHaveAttribute("aria-expanded", "false");
-  await field("Perusahaan").fill("Perusahaan Sintetis B");
+  await field("Perusahaan atau instansi").fill("Perusahaan Sintetis B");
   await field("Jenis kerja").fill("Magang");
   const second = section.getByRole("button", { name: "Perusahaan Sintetis B" });
   await expect(status).toHaveText("Tersimpan di perangkat");
@@ -186,7 +186,7 @@ test("Tambah magang menyimpan isian lengkap dan periode di PDF", async ({
     page.waitForEvent("download"),
     downloadLink.click(),
   ]);
-  const filename = "CV_Nadia_Fiktif.pdf";
+  const filename = "cv_Nadia Fiktif.pdf";
   expect(download.suggestedFilename()).toBe(filename);
   const path = testInfo.outputPath(filename);
   await download.saveAs(path);

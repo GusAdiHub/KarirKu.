@@ -3,16 +3,17 @@ import type { ResumeAction } from "../store/resume-reducer";
 import { EntrySection } from "./entry-section";
 import { ValidatedTextField } from "./validated-text-field";
 
-const dateHint = "Isi tahun saja (YYYY) atau tahun dan bulan (YYYY-MM).";
+const dateHint =
+  "Pilih dari kalender atau ketik, misalnya 2026-08-03, 2026-08, atau 2026.";
 
 const fields = [
   { key: "name", label: "Nama sertifikasi" },
   { key: "issuer", label: "Penerbit" },
-  { key: "issueDate", label: "Tanggal terbit", hint: dateHint },
+  { key: "issueDate", label: "Tanggal terbit", datePicker: true },
   {
     key: "expirationDate",
     label: "Tanggal kedaluwarsa (opsional)",
-    hint: dateHint,
+    datePicker: true,
   },
   {
     key: "credentialUrl",
@@ -59,7 +60,8 @@ export function CertificationFields({
             key={field.key}
             id={`${panelId}-${field.key}`}
             label={field.label}
-            hint={"hint" in field ? field.hint : undefined}
+            hint={"datePicker" in field ? dateHint : undefined}
+            datePicker={"datePicker" in field}
             inputMode={"inputMode" in field ? field.inputMode : undefined}
             schema={certificationSchema.shape[field.key]}
             savedValue={entry[field.key] ?? ""}

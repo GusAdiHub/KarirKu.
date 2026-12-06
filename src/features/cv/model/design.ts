@@ -44,6 +44,14 @@ export const documentFontFamilies = [
 export const defaultDocumentFont = "Inter";
 export const documentMargins = [12, 16, 20] as const;
 export const documentLineSpacings = [1.15, 1.35, 1.5] as const;
+export const documentPdfVersionSchema = z.enum(["digital", "print"]);
+export const documentPaperSizeSchema = z.enum(["A4", "F4", "Letter"]);
+export type DocumentPaperSize = z.infer<typeof documentPaperSizeSchema>;
+export const documentPaperSizes = {
+  A4: [210, 297],
+  F4: [210, 330],
+  Letter: [215.9, 279.4],
+} as const satisfies Record<DocumentPaperSize, readonly [number, number]>;
 export const accentHexSchema = z.string().regex(/^#[0-9a-f]{6}$/i, {
   message: "Gunakan warna HEX enam digit, misalnya #174D37.",
 });
@@ -57,11 +65,13 @@ export const templatePreferencesSchema = z.strictObject({
   margins: z.literal(documentMargins).default(16),
   lineSpacing: z.literal(documentLineSpacings).default(1.35),
   photoVisible: z.boolean().optional(),
+  pdfVersion: documentPdfVersionSchema.optional(),
   language: z.string().trim().min(1).optional(),
 });
 
 export const resumeDesignSchema = z.strictObject({
   templateId: templateIdSchema.default("ats-classic"),
+  paperSize: documentPaperSizeSchema.default("A4"),
   preferences: z
     .partialRecord(templateIdSchema, templatePreferencesSchema)
     .default({}),

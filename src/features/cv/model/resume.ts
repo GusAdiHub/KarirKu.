@@ -18,7 +18,7 @@ const draftDate = z
   })
   .optional();
 const isoDate = z.iso.date();
-const experienceDate = z
+const draftDateWithDay = z
   .string()
   .trim()
   .refine(
@@ -80,8 +80,8 @@ export const experienceSchema = z.strictObject({
   title: optionalText,
   employmentType: optionalText,
   location: optionalText,
-  startDate: experienceDate,
-  endDate: experienceDate,
+  startDate: draftDateWithDay,
+  endDate: draftDateWithDay,
   current: z.boolean().default(false),
   description: optionalText,
   achievements: z.array(z.string()).default([]),
@@ -129,8 +129,8 @@ export const certificationSchema = z.strictObject({
   id: idSchema,
   name: optionalText,
   issuer: optionalText,
-  issueDate: draftDate,
-  expirationDate: draftDate,
+  issueDate: draftDateWithDay,
+  expirationDate: draftDateWithDay,
   credentialUrl: draftUrl,
 });
 

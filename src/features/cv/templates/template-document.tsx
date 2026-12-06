@@ -16,6 +16,7 @@ import { isInternship, type Resume } from "../model/resume";
 import { breakLongWord, createWordBreaker } from "../rendering/break-long-word";
 import { createResumeDocument } from "../rendering/resume-document";
 import { resolveDocumentFont } from "./document-fonts";
+import { DocumentQrLinks, minimumQrLinkHeight } from "./document-qr-links";
 import type { AvailableTemplateId } from "./registry";
 
 // Nama 22 pt memerlukan pilihan pemenggalan yang lebih rapat.
@@ -23,6 +24,11 @@ const breakLongName = createWordBreaker(12);
 const breakSidebarWord = createWordBreaker(7);
 const breakSidebarName = createWordBreaker(5);
 const sidebarWidth = 32;
+const sidebarPadding = 11;
+const entryTitleSize = 12;
+const linkedEntryOrphans = 3;
+const linkedEntryContextLines = 2;
+const galleryProjectVerticalPadding = 6;
 const fontFamilies = new Map<string, string>();
 const skillCategories = {
   technical: "Teknis",
@@ -47,7 +53,7 @@ const styles = StyleSheet.create({
     width: `${sidebarWidth}%`,
     // Kolom utama menetapkan offsetnya sendiri saat sidebar habis di halaman awal.
     marginRight: `-${sidebarWidth}%`,
-    paddingHorizontal: 11,
+    paddingHorizontal: sidebarPadding,
     paddingVertical: 11,
     color: "#171717",
   },
@@ -85,12 +91,20 @@ const styles = StyleSheet.create({
   metroHeading: { marginTop: 12, letterSpacing: 0.6 },
   studioHeader: {
     marginRight: "7%",
-    marginBottom: 16,
+    marginBottom: 8,
     paddingHorizontal: 16,
-    paddingVertical: 15,
+    paddingVertical: 12,
     borderLeftWidth: 9,
   },
   studioPhoto: { width: 72, height: 72, borderRadius: 3 },
+  studioName: { fontSize: 26 },
+  studioProfessionalTitle: { fontSize: 12, marginBottom: 3 },
+  studioProfileLinks: { marginTop: 6 },
+  studioProfileLinksHeading: {
+    fontSize: 10,
+    color: "#4F4A47",
+    marginBottom: 1,
+  },
   popHeader: {
     marginBottom: 13,
     paddingHorizontal: 19,
@@ -131,7 +145,7 @@ const styles = StyleSheet.create({
   galleryHeading: { borderBottomWidth: 1.3, letterSpacing: 0.45 },
   galleryProject: {
     paddingHorizontal: 9,
-    paddingVertical: 6,
+    paddingVertical: galleryProjectVerticalPadding,
     backgroundColor: "#F1F6FC",
   },
   identityWithPhoto: {
@@ -161,10 +175,19 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   executiveHeading: { letterSpacing: 0.25, marginTop: 13 },
-  studioHeading: { borderBottomWidth: 0, paddingBottom: 0, marginTop: 14 },
+  studioHeading: {
+    fontSize: 14,
+    borderBottomWidth: 0.55,
+    paddingBottom: 2,
+    marginTop: 10,
+    marginBottom: 4,
+    letterSpacing: 0.25,
+  },
   entry: { marginBottom: 6 },
   nordicEntry: { marginBottom: 8 },
-  entryTitle: { fontSize: 12, lineHeight: 1.25 },
+  entryTitle: { fontSize: entryTitleSize, lineHeight: 1.25 },
+  studioEntryTitle: { fontSize: 13.5, lineHeight: 1.2 },
+  bullet: { paddingLeft: 10, textIndent: -10 },
   link: { color: "#171717", textDecoration: "underline" },
 });
 
@@ -181,6 +204,8 @@ type TemplateStyle = {
   headingBackground?: string;
   projectEntry?: NonNullable<ViewProps["style"]>;
   experienceEntry?: NonNullable<ViewProps["style"]>;
+  separateEntryDetails?: boolean;
+  labelLinks?: boolean;
 };
 
 const templateStyles: Record<AvailableTemplateId, TemplateStyle> = {
@@ -229,6 +254,9 @@ const templateStyles: Record<AvailableTemplateId, TemplateStyle> = {
     headerFill: "soft",
     heading: styles.studioHeading,
     entry: styles.entry,
+    name: styles.studioName,
+    separateEntryDetails: true,
+    labelLinks: true,
     photo: styles.studioPhoto,
     photoFrame: "#F5CC78",
     swatches: ["#E88F86", "#F5CC78"],
@@ -270,17 +298,26 @@ const templateStyles: Record<AvailableTemplateId, TemplateStyle> = {
 type SectionStyles = {
   headingStyle: TextProps["style"];
   entryStyle: ViewProps["style"];
+  entryLineHeight: number;
+  titleStyle: TextProps["style"];
+  detailStyle?: TextProps["style"];
+  inlineLinks?: boolean;
+  printLinks?: boolean;
   wordBreaker?: typeof breakLongWord;
+  titleWordBreaker?: typeof breakLongWord;
 };
 
 type Entry = {
   id: string;
   title?: string;
+  subtitle?: string;
   details?: string;
   body?: string;
   bullets?: string[];
-  links?: string[];
+  links?: PdfLink[];
 };
+
+type PdfLink = { href: string; label: string };
 
 function joinParts(...parts: (string | undefined)[]) {
   return parts
@@ -316,7 +353,7 @@ const indonesianMonths = [
   "Desember",
 ];
 
-function formatInternshipDate(date?: string) {
+function formatDocumentDate(date?: string) {
   if (!date) return date;
   const [year, month, day] = date.split("-");
   return month
@@ -331,11 +368,26 @@ function certificationDates(issue?: string, expiration?: string) {
   );
 }
 
-function safeLinks(...links: (string | undefined)[]) {
-  return links.flatMap((value) => {
+function safeLinks(...links: [value: string | undefined, label?: string][]) {
+  const result = new Map<string, string>();
+  for (const [value, label] of links) {
     const href = value && safeHttpUrl(value.trim());
-    return href ? [href] : [];
-  });
+    if (href && !result.has(href)) {
+      result.set(href, label ?? href);
+    }
+  }
+  return [...result].map(([href, label]) => ({ href, label }));
+}
+
+function InlineDocumentLinks({ links }: { links: PdfLink[] }) {
+  return links.map(({ href, label }, index) => (
+    <Fragment key={href}>
+      {index > 0 && " · "}
+      <Link src={href} style={styles.link}>
+        {label}
+      </Link>
+    </Fragment>
+  ));
 }
 
 function DocumentLinks({
@@ -343,17 +395,68 @@ function DocumentLinks({
   color,
   wordBreaker = breakLongWord,
 }: {
-  links: string[];
+  links: PdfLink[];
   color?: string;
   wordBreaker?: typeof breakLongWord;
 }) {
-  return [...new Set(links)].map((href) => (
+  return links.map(({ href, label }) => (
     <Text key={href} hyphenationCallback={wordBreaker}>
       <Link src={href} style={color ? [styles.link, { color }] : styles.link}>
-        {href}
+        {label}
       </Link>
     </Text>
   ));
+}
+
+function LinkedEntryText({
+  title,
+  subtitle,
+  details,
+  body,
+  links,
+  wordBreaker,
+  titleStyle,
+  detailStyle,
+  inlineLinks,
+}: Pick<Entry, "title" | "subtitle" | "details" | "body"> & {
+  links: PdfLink[];
+  wordBreaker: typeof breakLongWord;
+} & Pick<SectionStyles, "titleStyle" | "detailStyle" | "inlineLinks">) {
+  // Sisakan teks konteks bersama tautan saat entri berlanjut ke halaman lain.
+  return (
+    <Text
+      hyphenationCallback={wordBreaker}
+      orphans={linkedEntryOrphans}
+      widows={(inlineLinks ? 1 : links.length) + linkedEntryContextLines}
+    >
+      {title?.trim() && (
+        <Text style={titleStyle}>
+          {title.trim()}
+          {"\n"}
+        </Text>
+      )}
+      {subtitle?.trim() && `${subtitle.trim()}\n`}
+      {details?.trim() && (
+        <Text style={detailStyle}>
+          {details.trim()}
+          {"\n"}
+        </Text>
+      )}
+      {body?.trim() && `${body.trim()}\n`}
+      {inlineLinks ? (
+        <InlineDocumentLinks links={links} />
+      ) : (
+        links.map(({ href, label }, index) => (
+          <Fragment key={href}>
+            {index > 0 && "\n"}
+            <Link src={href} style={styles.link}>
+              {label}
+            </Link>
+          </Fragment>
+        ))
+      )}
+    </Text>
+  );
 }
 
 function DocumentSection({
@@ -361,56 +464,132 @@ function DocumentSection({
   entries,
   headingStyle,
   entryStyle,
+  entryLineHeight,
+  titleStyle,
+  detailStyle,
+  inlineLinks,
+  printLinks,
+  entryVerticalPadding = 0,
   wordBreaker = breakLongWord,
+  titleWordBreaker = wordBreaker,
 }: {
   heading: string;
   entries: Entry[];
+  entryVerticalPadding?: number;
 } & SectionStyles) {
   const filled = entries.filter(
-    ({ title, details, body, bullets, links }) =>
+    ({ title, subtitle, details, body, bullets, links }) =>
       title?.trim() ||
+      subtitle?.trim() ||
       details?.trim() ||
       body?.trim() ||
       bullets?.some((item) => item.trim()) ||
       links?.length,
   );
-  if (filled.length === 0) return null;
+  const first = filled[0];
+  if (!first) return null;
+  // Sisakan ruang untuk blok awal dengan judul entri dan baris konteks tautan.
+  let headingPresence = 32;
+  if (first.links?.length && !first.bullets?.length) {
+    headingPresence = printLinks
+      ? minimumQrLinkHeight + 2 * entryLineHeight
+      : (linkedEntryOrphans +
+          (inlineLinks ? 1 : first.links.length) +
+          linkedEntryContextLines) *
+        entryLineHeight;
+    headingPresence += entryVerticalPadding;
+  }
+
+  const sectionHeading = (
+    <Text style={headingStyle} minPresenceAhead={headingPresence}>
+      {heading}
+    </Text>
+  );
+
+  function renderEntry(
+    { id, title, subtitle, details, body, bullets, links }: Entry,
+    index: number,
+  ) {
+    if (links?.length && !bullets?.length && !printLinks) {
+      return (
+        <View key={id} style={entryStyle}>
+          <LinkedEntryText
+            title={title}
+            subtitle={subtitle}
+            details={details}
+            body={body}
+            links={links}
+            wordBreaker={wordBreaker}
+            titleStyle={titleStyle}
+            detailStyle={detailStyle}
+            inlineLinks={inlineLinks}
+          />
+        </View>
+      );
+    }
+
+    const context = [title, subtitle, details, body].filter(Boolean).join("\n");
+    // Pertahankan judul dan QR pada halaman yang sama untuk entri ringkas.
+    const keepTogether =
+      printLinks &&
+      links?.length &&
+      !bullets?.length &&
+      context.length <= 240 &&
+      context.split("\n").length <= 5 &&
+      links.every(({ href }) => href.length <= 500);
+    return (
+      <View key={id} style={entryStyle} wrap={!keepTogether}>
+        {index === 0 && printLinks && sectionHeading}
+        {title?.trim() && (
+          <Text
+            style={titleStyle}
+            minPresenceAhead={14}
+            hyphenationCallback={titleWordBreaker}
+          >
+            {title.trim()}
+          </Text>
+        )}
+        {subtitle?.trim() && (
+          <Text minPresenceAhead={14} hyphenationCallback={wordBreaker}>
+            {subtitle.trim()}
+          </Text>
+        )}
+        {details?.trim() && (
+          <Text style={detailStyle} hyphenationCallback={wordBreaker}>
+            {details.trim()}
+          </Text>
+        )}
+        {body?.trim() && (
+          <Text hyphenationCallback={wordBreaker}>{body.trim()}</Text>
+        )}
+        {bullets
+          ?.map(
+            (item, index) =>
+              item.trim() && (
+                <Text
+                  key={index}
+                  style={styles.bullet}
+                  hyphenationCallback={wordBreaker}
+                >
+                  • {item.trim()}
+                </Text>
+              ),
+          )
+          .filter(Boolean)}
+        {links &&
+          (printLinks ? (
+            <DocumentQrLinks links={links} />
+          ) : (
+            <DocumentLinks links={links} wordBreaker={wordBreaker} />
+          ))}
+      </View>
+    );
+  }
 
   return (
     <>
-      <Text style={headingStyle} minPresenceAhead={32}>
-        {heading}
-      </Text>
-      {filled.map(({ id, title, details, body, bullets, links }) => (
-        <View key={id} style={entryStyle}>
-          {title?.trim() && (
-            <Text
-              style={styles.entryTitle}
-              minPresenceAhead={14}
-              hyphenationCallback={wordBreaker}
-            >
-              {title.trim()}
-            </Text>
-          )}
-          {details?.trim() && (
-            <Text hyphenationCallback={wordBreaker}>{details.trim()}</Text>
-          )}
-          {body?.trim() && (
-            <Text hyphenationCallback={wordBreaker}>{body.trim()}</Text>
-          )}
-          {bullets
-            ?.map(
-              (item, index) =>
-                item.trim() && (
-                  <Text key={index} hyphenationCallback={wordBreaker}>
-                    • {item.trim()}
-                  </Text>
-                ),
-            )
-            .filter(Boolean)}
-          {links && <DocumentLinks links={links} wordBreaker={wordBreaker} />}
-        </View>
-      ))}
+      {!printLinks && sectionHeading}
+      {filled.map(renderEntry)}
     </>
   );
 }
@@ -431,11 +610,6 @@ function documentSections(
 ) {
   const { personal } = resume;
   const contact = joinParts(personal.location, personal.email, personal.phone);
-  const urls = safeLinks(
-    personal.linkedinUrl,
-    personal.githubUrl,
-    personal.portfolioUrl,
-  );
   const {
     headerStyle,
     headerColor,
@@ -447,31 +621,48 @@ function documentSections(
     accent,
   } = options;
   const splitIdentity = sidebarColor !== undefined;
+  const { separateEntryDetails, labelLinks } = layout;
+  const { printLinks } = sectionStyles;
+  const profileUrl = safeHttpUrl(personal.githubUrl?.trim() ?? "");
+  const profileLabel =
+    profileUrl && /^(?:www\.)?github\.com$/.test(new URL(profileUrl).hostname)
+      ? "GitHub"
+      : "Tautan tambahan";
+  const urls = safeLinks(
+    [personal.linkedinUrl, labelLinks ? "LinkedIn" : undefined],
+    [profileUrl ?? undefined, labelLinks ? profileLabel : undefined],
+    [personal.portfolioUrl, labelLinks ? "Portofolio" : undefined],
+  );
+  const formatDate = (date?: string) =>
+    separateEntryDetails ? formatDocumentDate(date) : date;
   const wordBreaker = sidebarStyles?.wordBreaker ?? breakLongWord;
   const workEntries: Entry[] = [];
   const internshipEntries: Entry[] = [];
   for (const item of resume.experience) {
     const internship = isInternship(item.employmentType);
     const entries = internship ? internshipEntries : workEntries;
+    const date = internship ? formatDocumentDate : formatDate;
+    const dates = period(
+      date(item.startDate),
+      date(item.endDate),
+      item.current
+        ? internship
+          ? "Masih magang"
+          : "Masih bekerja"
+        : undefined,
+      internship ? "sekarang" : undefined,
+    );
+    const employmentType = internship ? undefined : item.employmentType;
     entries.push({
       id: item.id,
-      title: joinParts(item.title, item.company),
-      details: joinParts(
-        internship ? undefined : item.employmentType,
-        item.location,
-        internship
-          ? period(
-              formatInternshipDate(item.startDate),
-              formatInternshipDate(item.endDate),
-              item.current ? "Masih magang" : undefined,
-              "sekarang",
-            )
-          : period(
-              item.startDate,
-              item.endDate,
-              item.current ? "Masih bekerja" : undefined,
-            ),
-      ),
+      title: separateEntryDetails
+        ? item.title?.trim() || item.company
+        : joinParts(item.title, item.company),
+      subtitle:
+        separateEntryDetails && item.title?.trim() ? item.company : undefined,
+      details: separateEntryDetails
+        ? joinParts(dates, item.location, employmentType)
+        : joinParts(employmentType, item.location, dates),
       body: item.description,
       bullets: item.achievements,
     });
@@ -497,7 +688,12 @@ function documentSections(
         </Text>
       )}
       {personal.professionalTitle?.trim() && (
-        <Text hyphenationCallback={splitIdentity ? breakLongWord : wordBreaker}>
+        <Text
+          style={
+            separateEntryDetails ? styles.studioProfessionalTitle : undefined
+          }
+          hyphenationCallback={splitIdentity ? breakLongWord : wordBreaker}
+        >
           {personal.professionalTitle.trim()}
         </Text>
       )}
@@ -515,11 +711,30 @@ function documentSections(
               ),
           )
         : contact && <Text hyphenationCallback={wordBreaker}>{contact}</Text>}
-      <DocumentLinks
-        links={urls}
-        color={sidebarColor ?? headerColor}
-        wordBreaker={wordBreaker}
-      />
+      {urls.length > 0 &&
+        (labelLinks ? (
+          <View style={styles.studioProfileLinks} wrap={printLinks}>
+            <Text
+              style={styles.studioProfileLinksHeading}
+              minPresenceAhead={printLinks ? minimumQrLinkHeight : 18}
+            >
+              Tautan profil
+            </Text>
+            {printLinks ? (
+              <DocumentQrLinks links={urls} />
+            ) : (
+              <Text hyphenationCallback={wordBreaker}>
+                <InlineDocumentLinks links={urls} />
+              </Text>
+            )}
+          </View>
+        ) : (
+          <DocumentLinks
+            links={urls}
+            color={sidebarColor ?? headerColor}
+            wordBreaker={wordBreaker}
+          />
+        ))}
     </>
   );
   const fullIdentity = (
@@ -626,21 +841,24 @@ function documentSections(
       <DocumentSection
         {...(splitIdentity ? (sidebarStyles ?? sectionStyles) : sectionStyles)}
         heading="Pendidikan"
-        entries={resume.education.map((item) => ({
-          id: item.id,
-          title: item.institution,
-          details: joinParts(
-            item.degree,
-            item.field,
-            period(
-              item.startDate,
-              item.endDate,
-              item.current ? "Masih menempuh pendidikan" : undefined,
+        entries={resume.education.map((item) => {
+          const program = joinParts(item.degree, item.field);
+          return {
+            id: item.id,
+            title: item.institution,
+            subtitle: separateEntryDetails ? program : undefined,
+            details: joinParts(
+              separateEntryDetails ? undefined : program,
+              period(
+                formatDate(item.startDate),
+                formatDate(item.endDate),
+                item.current ? "Masih menempuh pendidikan" : undefined,
+              ),
+              item.gpa?.trim() ? `IPK ${item.gpa.trim()}` : undefined,
             ),
-            item.gpa?.trim() ? `IPK ${item.gpa.trim()}` : undefined,
-          ),
-          body: item.description,
-        }))}
+            body: item.description,
+          };
+        })}
       />
     ),
     organizations: (
@@ -649,8 +867,14 @@ function documentSections(
         heading="Organisasi"
         entries={resume.organizations.map((item) => ({
           id: item.id,
-          title: joinParts(item.name, item.position),
-          details: period(item.startDate, item.endDate),
+          title: separateEntryDetails
+            ? item.name?.trim() || item.position
+            : joinParts(item.name, item.position),
+          subtitle:
+            separateEntryDetails && item.name?.trim()
+              ? item.position
+              : undefined,
+          details: period(formatDate(item.startDate), formatDate(item.endDate)),
           body: item.responsibilities,
           bullets: item.achievements,
         }))}
@@ -677,12 +901,25 @@ function documentSections(
             : sectionStyles.entryStyle
         }
         heading="Proyek"
+        entryVerticalPadding={
+          layout.projectEntry ? 2 * galleryProjectVerticalPadding : 0
+        }
         entries={resume.projects.map((item) => ({
           id: item.id,
           title: item.name,
           details: joinParts(item.role, ...item.technologies),
           body: item.description,
-          links: safeLinks(item.url, item.repositoryUrl),
+          links: safeLinks(
+            [
+              item.url,
+              labelLinks
+                ? printLinks
+                  ? "Tautan proyek"
+                  : "Lihat proyek"
+                : undefined,
+            ],
+            [item.repositoryUrl, labelLinks ? "Tautan pendukung" : undefined],
+          ),
         }))}
       />
     ),
@@ -693,14 +930,38 @@ function documentSections(
         entries={resume.certifications.map((item) => ({
           id: item.id,
           title: item.name,
+          subtitle: separateEntryDetails ? item.issuer : undefined,
           details: joinParts(
-            item.issuer,
-            certificationDates(item.issueDate, item.expirationDate),
+            separateEntryDetails ? undefined : item.issuer,
+            certificationDates(
+              formatDate(item.issueDate),
+              formatDate(item.expirationDate),
+            ),
           ),
-          links: safeLinks(item.credentialUrl),
+          links: safeLinks([
+            item.credentialUrl,
+            labelLinks ? "Lihat kredensial" : undefined,
+          ]),
         }))}
       />
     ),
+  };
+}
+
+function createSidebarWordBreaker(
+  fontFamily: string,
+  fontSize: number,
+  width: number,
+): typeof breakLongWord {
+  const source = Font.getFont({ fontFamily });
+  return (word) => {
+    const breaks = breakSidebarWord(word);
+    const font = source.data;
+    if (breaks.length === 1 || !font) return breaks;
+    // Pertahankan kata utuh jika kata tersebut dapat mengisi satu baris sendiri.
+    const wordWidth =
+      (font.layout(word).advanceWidth / font.unitsPerEm) * fontSize;
+    return wordWidth <= width ? [word] : breaks;
   };
 }
 
@@ -722,7 +983,7 @@ export function createTemplateDocument(
 
   return createResumeDocument(
     resume,
-    ({ pageSize, preferences, sections, colors, template }) => {
+    ({ pageSize, paperWidthMm, preferences, sections, colors, template }) => {
       const layout = templateStyles[templateId];
       const headerColor =
         layout.headerFill === "accent" ? colors.onAccent : undefined;
@@ -738,6 +999,9 @@ export function createTemplateDocument(
           borderColor: colors.accent,
         });
       }
+      const titleStyle = layout.separateEntryDetails
+        ? styles.studioEntryTitle
+        : styles.entryTitle;
       const sectionStyles = {
         headingStyle: [
           styles.heading,
@@ -749,10 +1013,27 @@ export function createTemplateDocument(
           },
         ],
         entryStyle: layout.entry,
+        titleStyle,
+        inlineLinks: layout.labelLinks && preferences.pdfVersion !== "print",
+        printLinks: layout.labelLinks && preferences.pdfVersion === "print",
+        detailStyle: layout.separateEntryDetails
+          ? {
+              color: "#4F4A47",
+              fontSize: Math.max(10, preferences.fontSize - 1),
+            }
+          : undefined,
+        entryLineHeight: Math.max(
+          titleStyle.fontSize * titleStyle.lineHeight,
+          preferences.fontSize * preferences.lineSpacing,
+        ),
       };
       const sidebar = template.sidebarSections;
       const sidebarColor =
         templateId === "harbor" ? colors.onAccent : undefined;
+      const sidebarWidthMm =
+        ((paperWidthMm - 2 * preferences.margins) * sidebarWidth) / 100;
+      const sidebarTextWidth =
+        (sidebarWidthMm * 72) / 25.4 - 2 * sidebarPadding;
       const sidebarStyles = sidebar
         ? {
             ...sectionStyles,
@@ -765,7 +1046,16 @@ export function createTemplateDocument(
                   ]
                 : [{ borderBottomColor: colors.accent }]),
             ],
-            wordBreaker: breakSidebarWord,
+            wordBreaker: createSidebarWordBreaker(
+              fontFamily,
+              preferences.fontSize,
+              sidebarTextWidth,
+            ),
+            titleWordBreaker: createSidebarWordBreaker(
+              fontFamily,
+              entryTitleSize,
+              sidebarTextWidth,
+            ),
           }
         : undefined;
       const content = documentSections(resume, sectionStyles, {
@@ -838,7 +1128,7 @@ export function createTemplateDocument(
                   top: `${preferences.margins}mm`,
                   left: `${preferences.margins}mm`,
                   bottom: `${preferences.margins}mm`,
-                  width: `${((210 - 2 * preferences.margins) * sidebarWidth) / 100}mm`,
+                  width: `${sidebarWidthMm}mm`,
                   backgroundColor: colors.accent,
                 },
               ]}

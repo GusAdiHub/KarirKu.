@@ -48,9 +48,9 @@ Semua koleksi mendukung banyak entri dengan ID stabil; data kosong tidak dipaksa
 ### 8.11 Bagian kustom
 Awards, publikasi, relawan, referensi dan pelatihan ditunda.
 ### 8.12 Preview
-Realtime, zoom, proporsi A4, banyak halaman, sesuai urutan/visibilitas dan hasil PDF. Error terlihat, hasil kedaluwarsa tidak mengganti hasil terbaru.
+Realtime, zoom, banyak halaman, sesuai urutan/visibilitas dan ukuran kertas hasil PDF. Error terlihat, hasil kedaluwarsa tidak mengganti hasil terbaru.
 ### 8.13 PDF
-A4, teks dapat dipilih dan diekstrak, tautan aman, font tertanam, tanpa akun/watermark, tidak terpotong atau kehilangan konten. Nama `CV_Full_Name.pdf` disanitasi. Uji semua template, urutan baca ATS dan kesesuaian preview.
+A4 sebagai bawaan, dengan pilihan F4 atau Letter di panel Tampilan. Pilihan ukuran kertas tersimpan per CV dan berlaku lintas template. Teks dapat dipilih dan diekstrak, tautan aman, font tertanam, tanpa akun/watermark, tidak terpotong atau kehilangan konten. Nama `cv_Nama Lengkap.pdf` disanitasi. Uji semua template, urutan baca ATS dan kesesuaian preview.
 ### 8.14 Autosave
 Data lokal bertahan saat refresh; status simpan akurat; reset menghapus data dan foto; jelaskan risiko storage dihapus/perangkat bersama. Tidak mengirim isi CV ke server.
 ### 8.15 Cadangan JSON

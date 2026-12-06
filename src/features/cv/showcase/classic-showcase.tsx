@@ -26,7 +26,7 @@ export function ClassicShowcase() {
           {(
             [
               { key: "fullName", label: "Nama lengkap" },
-              { key: "professionalTitle", label: "Posisi profesional" },
+              { key: "professionalTitle", label: "Posisi atau bidang" },
             ] as const
           ).map(({ key, label }) => (
             <TextField

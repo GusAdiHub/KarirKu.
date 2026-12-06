@@ -24,7 +24,7 @@ test("editor mobile bisa berganti panel, mengunduh PDF, dan menghapus draf denga
     link.tap(),
   ]);
   expect(await download.failure()).toBeNull();
-  expect(download.suggestedFilename()).toBe("CV_Uji_Sentuh.pdf");
+  expect(download.suggestedFilename()).toBe("cv_Uji Sentuh.pdf");
 
   await modes.getByRole("button", { name: "Edit" }).tap();
   await expect(name).toHaveValue("Uji Sentuh");

@@ -22,13 +22,13 @@ test("pratinjau dan unduhan memakai PDF yang sama", async ({
   const event = page.waitForEvent("download");
   await download.click();
   const file = await event;
-  expect(file.suggestedFilename()).toBe("CV_Ayu_Fiktif.pdf");
+  expect(file.suggestedFilename()).toBe("cv_Ayu Fiktif.pdf");
   const bytes = await readFile(await file.path());
   expect(bytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
   expect(bytes.equals(Buffer.from(expectedBytes))).toBe(true);
   await file.saveAs(testInfo.outputPath("prototipe-multihalaman.pdf"));
 
   await page.getByLabel("Data uji").selectOption("minimal");
-  await expect(download).toHaveAttribute("download", "CV_Bima_Fiktif.pdf");
+  await expect(download).toHaveAttribute("download", "cv_Bima Fiktif.pdf");
   await expect(download).not.toHaveAttribute("href", url);
 });

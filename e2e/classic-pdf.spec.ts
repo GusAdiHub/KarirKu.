@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
 
 const name = "Ayu Fiktif";
-const filename = "CV_Ayu_Fiktif.pdf";
+const filename = "cv_Ayu Fiktif.pdf";
 const unicode = "Zoë, café, Łódź, ășț, Việt, résumé, €.";
 const portfolio = "https://example.com/portofolio-sintetis";
 const repository = "https://example.com/repositori-sintetis";
@@ -143,7 +143,7 @@ test("PDF Classic multihalaman dari unduhan sesuai dengan pratinjau dan terbaca 
     .getByRole("textbox", { name: "Nama proyek", exact: true })
     .fill("Proyek Uji");
   await page
-    .getByRole("textbox", { name: "Tautan repositori", exact: true })
+    .getByRole("textbox", { name: "Tautan pendukung (opsional)", exact: true })
     .fill(repository);
   const unsafe = page.getByRole("textbox", {
     name: "Tautan proyek",

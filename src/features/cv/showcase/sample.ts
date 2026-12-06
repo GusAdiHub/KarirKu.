@@ -8,22 +8,22 @@ export const classicSample = resumeSchema.parse({
   updatedAt: "2026-01-01T00:00:00Z",
   personal: {
     fullName: "Ayu Fiktif",
-    professionalTitle: "Desainer Produk",
+    professionalTitle: "Staf Administrasi",
     location: "Makassar",
     email: "ayu@example.com",
     summary:
-      "Desainer produk yang berfokus pada riset pengguna dan perancangan antarmuka yang mudah digunakan.",
+      "Staf administrasi yang terbiasa mengelola arsip, mencatat pengeluaran, dan menyiapkan laporan bulanan.",
   },
   experience: [
     {
       id: "contoh-kerja",
-      title: "Desainer Produk",
-      company: "Studio Contoh",
+      title: "Staf Administrasi",
+      company: "Koperasi Contoh",
       startDate: "2023",
       current: true,
       achievements: [
-        "Merancang alur orientasi pengguna berdasarkan temuan riset.",
-        "Mendokumentasikan komponen antarmuka untuk tim produk.",
+        "Menata arsip surat masuk dan keluar agar mudah ditemukan kembali.",
+        "Menyiapkan rekap pengeluaran dan memeriksa kelengkapan bukti transaksi.",
       ],
     },
   ],
@@ -31,13 +31,13 @@ export const classicSample = resumeSchema.parse({
     {
       id: "contoh-pendidikan",
       institution: "Universitas Contoh",
-      degree: "Sarjana Desain",
+      degree: "D3 Administrasi Bisnis",
       startDate: "2019",
       endDate: "2023",
     },
   ],
   skills: [
-    { id: "contoh-skill-a", name: "Riset pengguna" },
-    { id: "contoh-skill-b", name: "Prototipe antarmuka" },
+    { id: "contoh-skill-a", name: "Pengarsipan dokumen" },
+    { id: "contoh-skill-b", name: "Microsoft Excel" },
   ],
 });

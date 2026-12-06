@@ -17,7 +17,7 @@ test("unduhan memakai byte PDF yang sama dengan pratinjau dan nama berkas aman",
     name: "Buka pratinjau di tab baru",
   });
   const link = page.getByRole("link", { name: "Unduh PDF" });
-  await expect(link).toHaveAttribute("download", "CV_Zoe_Uji.pdf");
+  await expect(link).toHaveAttribute("download", "cv_Zoë Uji.pdf");
   const url = await link.getAttribute("href");
   if (!url) throw new Error("Tautan unduhan belum tersedia.");
   expect((await preview.getAttribute("href"))?.split("#")[0]).toBe(url);
@@ -29,7 +29,7 @@ test("unduhan memakai byte PDF yang sama dengan pratinjau dan nama berkas aman",
   const event = page.waitForEvent("download");
   await link.click();
   const download = await event;
-  expect(download.suggestedFilename()).toBe("CV_Zoe_Uji.pdf");
+  expect(download.suggestedFilename().normalize("NFC")).toBe("cv_Zoë Uji.pdf");
   const bytes = await readFile(await download.path());
   expect(bytes.equals(Buffer.from(previewBytes))).toBe(true);
   expect(bytes.toString("latin1")).toContain("(CV sintetis untuk unduhan)");

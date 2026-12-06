@@ -52,12 +52,16 @@ const steps = [
   ],
 ];
 
-function MainNavLinks() {
+function MainNavLinks({ dropdown = false }: { dropdown?: boolean }) {
   return navLinks.map(([href, label]) => (
     <li key={href}>
       <Link
         href={href}
-        className="inline-flex min-h-11 items-center rounded-control px-2 text-small text-soft-ink hover:text-primary hover:underline"
+        className={
+          dropdown
+            ? "ui-dropdown-item"
+            : "inline-flex min-h-11 items-center rounded-control px-2 text-small text-soft-ink hover:text-primary hover:underline"
+        }
       >
         {label}
       </Link>
@@ -87,15 +91,15 @@ export default function HomePage() {
               Mulai buat CV
             </Link>
             <details className="relative md:hidden">
-              <summary className="ui-button cursor-pointer list-none border-input-border bg-surface text-ink">
+              <summary className="ui-button ui-dropdown-trigger cursor-pointer list-none border-input-border bg-surface text-ink hover:bg-selected">
                 Menu
               </summary>
               <nav
                 aria-label="Navigasi seluler"
-                className="absolute right-0 z-10 mt-2 min-w-36 rounded-control border border-border bg-surface p-2 shadow-sm"
+                className="ui-dropdown-panel min-w-36"
               >
                 <ul className="grid">
-                  <MainNavLinks />
+                  <MainNavLinks dropdown />
                 </ul>
               </nav>
             </details>
@@ -109,8 +113,8 @@ export default function HomePage() {
             Langkah besar dimulai dari satu CV.
           </h1>
           <p className="mx-auto mt-6 max-w-[48ch] text-body-large text-muted">
-            Susun CV gratis tanpa akun. Pilih template dan unduh PDF tanpa
-            watermark.
+            Buat CV untuk melamar kerja, magang, atau menawarkan jasa. Pilih
+            template dan unduh PDF gratis tanpa akun atau watermark.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <EditorLink />

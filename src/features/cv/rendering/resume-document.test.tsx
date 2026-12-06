@@ -88,7 +88,8 @@ test("kontrak menyediakan preferensi template, urutan lengkap, visibilitas, dan 
       "projects",
       "certifications",
     ],
-    pageSize: "A4",
+    pageSize: { width: "210mm", height: "297mm" },
+    paperWidthMm: 210,
   });
   createResumeDocument(resume, renderPages, "fresh-graduate");
   expect(renderPages).toHaveBeenLastCalledWith({
@@ -106,7 +107,8 @@ test("kontrak menyediakan preferensi template, urutan lengkap, visibilitas, dan 
       "projects",
       "certifications",
     ],
-    pageSize: "A4",
+    pageSize: { width: "210mm", height: "297mm" },
+    paperWidthMm: 210,
   });
   expect(resume).toEqual(exampleResume());
 });

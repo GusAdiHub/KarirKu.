@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { Select } from "../../../components/ui/select";
 import {
   accentHexSchema,
   documentFontSizes,
   documentLineSpacings,
   documentMargins,
+  documentPaperSizeSchema,
+  documentPaperSizes,
   templatePreferencesSchema,
   type TemplateId,
 } from "../model/design";
@@ -69,12 +72,37 @@ export function DocumentSettings({
   return (
     <section aria-labelledby="document-settings-heading" className="space-y-4">
       <h3 id="document-settings-heading" className="text-h3">
-        Ukuran dokumen
+        Pengaturan dokumen
       </h3>
       <label className="grid gap-2 text-small font-semibold">
+        Ukuran kertas
+        <Select
+          value={design.paperSize}
+          onChange={(event) => {
+            const size = documentPaperSizeSchema.safeParse(event.target.value);
+            if (size.success) {
+              dispatch({
+                type: "setPaperSize",
+                paperSize: size.data,
+                updatedAt: new Date().toISOString(),
+              });
+            }
+          }}
+        >
+          {documentPaperSizeSchema.options.map((size) => {
+            const [width, height] = documentPaperSizes[size];
+            return (
+              <option key={size} value={size}>
+                {size} ({width.toLocaleString("id-ID")} ×{" "}
+                {height.toLocaleString("id-ID")} mm)
+              </option>
+            );
+          })}
+        </Select>
+      </label>
+      <label className="grid gap-2 text-small font-semibold">
         Font dokumen
-        <select
-          className="ui-input font-normal"
+        <Select
           value={resolveDocumentFont(templateId, preferences.fontFamily).family}
           onChange={(event) => {
             const fontFamily = template.fonts.find(
@@ -86,13 +114,12 @@ export function DocumentSettings({
           {template.fonts.map((font) => (
             <option key={font}>{font}</option>
           ))}
-        </select>
+        </Select>
       </label>
       {numericOptions.map(({ key, label, values, unit }) => (
         <label key={key} className="grid gap-2 text-small font-semibold">
           {label}
-          <select
-            className="ui-input font-normal"
+          <Select
             value={preferences[key]}
             onChange={(event) => {
               const selected = values.find(
@@ -107,7 +134,7 @@ export function DocumentSettings({
                 {unit}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       ))}
       {template.accent ? (
@@ -115,8 +142,7 @@ export function DocumentSettings({
           <legend className="text-small font-semibold">Warna dokumen</legend>
           <label className="grid gap-2 text-small font-semibold">
             Preset warna
-            <select
-              className="ui-input font-normal"
+            <Select
               value={accent ? (selectedPreset ?? "custom") : ""}
               onChange={(event) =>
                 selectAccent(event.target.value || undefined)
@@ -133,7 +159,7 @@ export function DocumentSettings({
                   Warna khusus
                 </option>
               )}
-            </select>
+            </Select>
           </label>
           <label className="flex items-center gap-3 text-small font-semibold">
             <input

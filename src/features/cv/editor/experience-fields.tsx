@@ -49,7 +49,8 @@ export function ExperienceFields({
         const fields = [
           {
             key: "company",
-            label: internship ? "Perusahaan atau instansi" : "Perusahaan",
+            label: "Perusahaan atau instansi",
+            hint: "Nama tempat kerja, instansi, atau usaha sendiri.",
           },
           { key: "title", label: internship ? "Peran magang" : "Jabatan" },
           { key: "employmentType", label: "Jenis kerja" },

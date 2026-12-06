@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import PDFKit
+import Vision
 
 struct Expectations: Decodable {
     struct LeftAlignedName: Decodable {
@@ -13,8 +14,13 @@ struct Expectations: Decodable {
     let centeredName: String?
     let leftAlignedName: LeftAlignedName?
     let firstPageColors: [String: String]?
+    let hangingBulletStart: String?
+    let samePageText: [String]?
+    let firstPageRows: [String]?
     let readingOrder: [String]
     let links: [String]
+    let linkLabels: [String: String]?
+    let qrCodes: [String]?
     let excludedText: [String]
 }
 
@@ -29,6 +35,32 @@ func collapsed(_ text: String) -> String {
     text.precomposedStringWithCanonicalMapping
         .split(whereSeparator: \.isWhitespace)
         .joined(separator: " ")
+}
+
+func readQrCodes(on page: PDFPage, bounds: CGRect) throws -> [String] {
+    let scale = 4.0
+    let width = Int(ceil(bounds.width * scale))
+    let height = Int(ceil(bounds.height * scale))
+    guard let context = CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8,
+        bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ) else {
+        require(false, "Kanvas untuk memindai QR gagal dibuat.")
+        exit(1)
+    }
+    context.setFillColor(NSColor.white.cgColor)
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    context.scaleBy(x: scale, y: scale)
+    page.draw(with: .mediaBox, to: context)
+    guard let image = context.makeImage() else {
+        require(false, "Gambar halaman untuk dipindai gagal dibuat.")
+        exit(1)
+    }
+    let request = VNDetectBarcodesRequest()
+    request.symbologies = [.qr]
+    try VNImageRequestHandler(cgImage: image).perform([request])
+    return (request.results ?? []).compactMap(\.payloadStringValue)
 }
 
 guard CommandLine.arguments.count == 3 else {
@@ -54,6 +86,7 @@ require(String(decoding: data, as: UTF8.self).contains("/FontFile2"), "Font True
 
 var pageTexts: [String] = []
 var links: [String] = []
+var qrCodes: [String] = []
 for index in 0..<pdf.pageCount {
     guard let page = pdf.page(at: index) else {
         require(false, "Halaman \(index + 1) tidak dapat dibuka.")
@@ -65,6 +98,9 @@ for index in 0..<pdf.pageCount {
     let text = page.selection(for: bounds)?.string ?? ""
     require(!collapsed(text).isEmpty, "Teks di halaman \(index + 1) tidak bisa diseleksi.")
     pageTexts.append(text)
+    if expected.qrCodes != nil {
+        qrCodes += try readQrCodes(on: page, bounds: bounds)
+    }
 
     for annotation in page.annotations where annotation.type == "Link" || annotation.action is PDFActionURL {
         guard
@@ -79,6 +115,10 @@ for index in 0..<pdf.pageCount {
             exit(1)
         }
         links.append(url.absoluteString)
+        if let expectedLabel = expected.linkLabels?[url.absoluteString] {
+            let actual = collapsed(page.selection(for: annotation.bounds)?.string ?? "")
+            require(actual == expectedLabel, "Label anotasi tautan berbeda dari ekspektasi.")
+        }
     }
 
     if index == 0, let name = expected.centeredName {
@@ -122,6 +162,45 @@ for index in 0..<pdf.pageCount {
 }
 
 require(links.sorted() == expected.links.sorted(), "Jumlah atau tujuan anotasi tautan berbeda dari ekspektasi.")
+if let expectedQrCodes = expected.qrCodes {
+    require(qrCodes.sorted() == expectedQrCodes.sorted(), "Kode QR tidak terbaca atau tujuannya berbeda dari ekspektasi.")
+}
+if let markers = expected.firstPageRows, let page = pdf.page(at: 0) {
+    var previousY = page.bounds(for: .mediaBox).maxY
+    for marker in markers {
+        guard let match = pdf.findString(marker, withOptions: []).first(where: { $0.pages.contains(page) }) else {
+            require(false, "Baris konteks tidak ditemukan di halaman pertama.")
+            exit(1)
+        }
+        let y = match.bounds(for: page).minY
+        require(y < previousY - 2, "Konteks entri harus muncul pada baris terpisah dan berurutan.")
+        previousY = y
+    }
+}
+if let markers = expected.samePageText {
+    require(
+        pageTexts.map(collapsed).contains { page in markers.allSatisfy { page.contains(collapsed($0)) } },
+        "Penanda yang terkait harus ada di halaman yang sama."
+    )
+}
+if let start = expected.hangingBulletStart {
+    guard let match = pdf.findString(start, withOptions: []).first,
+          let page = match.pages.first else {
+        require(false, "Awal poin tidak ditemukan.")
+        exit(1)
+    }
+    let firstLine = match.bounds(for: page)
+    let bounds = page.bounds(for: .mediaBox)
+    let column = CGRect(x: firstLine.minX - 1, y: 0, width: bounds.maxX - firstLine.minX + 1, height: bounds.height)
+    let lines = page.selection(for: column)?.selectionsByLine() ?? []
+    guard let index = lines.firstIndex(where: { $0.string?.contains(start) == true }),
+          index + 1 < lines.count else {
+        require(false, "Baris lanjutan poin tidak ditemukan.")
+        exit(1)
+    }
+    let continuation = lines[index + 1].bounds(for: page)
+    require(continuation.minY < firstLine.minY && continuation.minX >= firstLine.minX + 6, "Baris lanjutan poin harus menjorok setelah simbol bullet.")
+}
 let text = collapsed(pageTexts.joined(separator: "\n"))
 var remaining = text[...]
 for (index, item) in expected.readingOrder.enumerated() {
@@ -137,4 +216,5 @@ for item in expected.excludedText {
 
 let alignment = expected.centeredName != nil ? ", nama terpusat" : expected.leftAlignedName != nil ? ", nama rata kiri" : ""
 let colors = expected.firstPageColors.map { ", \($0.count) warna teks cocok" } ?? ""
-print("PDFKit lulus: \(pdf.pageCount) halaman A4, \(expected.readingOrder.count) penanda teks berurutan, \(links.count) anotasi aman\(alignment)\(colors), font tertanam.")
+let qr = expected.qrCodes.map { ", \($0.count) QR terbaca" } ?? ""
+print("PDFKit lulus: \(pdf.pageCount) halaman A4, \(expected.readingOrder.count) penanda teks berurutan, \(links.count) anotasi aman\(alignment)\(colors)\(qr), font tertanam.")

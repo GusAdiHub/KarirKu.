@@ -9,15 +9,20 @@ test("data pribadi dan ringkasan tersimpan dengan kolom opsional kosong", async 
   const summary = page.getByLabel("Ringkasan", { exact: true });
   const email = page.getByLabel("Email", { exact: true });
   const name = page.getByLabel("Nama lengkap", { exact: true });
+  const profile = page.getByLabel("Tautan tambahan (opsional)", {
+    exact: true,
+  });
   const text = "Ringkasan sintetis.\nBaris kedua.";
   await expect(status).toHaveText("Belum ada draf tersimpan");
   await email.fill("uji@example.com");
+  await profile.fill("https://example.com/katalog-usaha");
   await summary.fill(text);
   await expect(status).toHaveText("Tersimpan di perangkat");
   await page.reload();
   await expect(email).toHaveValue("uji@example.com");
   await expect(summary).toHaveValue(text);
   await expect(name).toHaveValue("");
+  await expect(profile).toHaveValue("https://example.com/katalog-usaha");
   await email.fill("");
   await expect(status).toHaveText("Tersimpan di perangkat");
   await page.reload();

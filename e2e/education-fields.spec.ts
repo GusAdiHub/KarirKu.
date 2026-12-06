@@ -15,7 +15,7 @@ async function expectEducationPdf(
     page.waitForEvent("download"),
     link.click(),
   ]);
-  const filename = "CV_Nadia_Fiktif.pdf";
+  const filename = "cv_Nadia Fiktif.pdf";
   expect(download.suggestedFilename()).toBe(filename);
   const path = testInfo.outputPath(filename);
   await download.saveAs(path);

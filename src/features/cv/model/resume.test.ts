@@ -25,7 +25,7 @@ test("draf kosong mendapat metadata yang valid dan nilai default independen", ()
     skills: [],
     projects: [],
     certifications: [],
-    design: { templateId: "ats-classic", preferences: {} },
+    design: { templateId: "ats-classic", paperSize: "A4", preferences: {} },
   });
   expect(first.personal).not.toBe(second.personal);
   expect(first.experience).not.toBe(second.experience);
@@ -108,13 +108,18 @@ test("enam bagian berulang menerima isi sintetis, termasuk tautan dan kontak", (
   expect(resumeSchema.parse(input)).toMatchObject(input);
 });
 
-test("setiap tanggal mempertahankan tahun dan bulan sesuai isian saat draf dimuat ulang", () => {
+test("tanggal mempertahankan ketelitian isian saat draf dimuat ulang", () => {
   const dates = {
     experience: [{ id: "kerja-uji", startDate: "2020", endDate: "2021-12" }],
     education: [{ id: "studi-uji", startDate: "2016-01", endDate: "2020" }],
     organizations: [{ id: "organisasi-uji", startDate: "2018", endDate: "" }],
     certifications: [
       { id: "sertifikat-uji", issueDate: "2022-06", expirationDate: "2025" },
+      {
+        id: "sertifikat-tanggal-lengkap",
+        issueDate: "2024-02-29",
+        expirationDate: "2026-08-03",
+      },
     ],
   };
   const draft = resumeSchema.parse({ ...metadata, ...dates });
@@ -216,8 +221,8 @@ test.each([
     { education: [{ id: "pendidikan-uji", startDate: "2025-13" }] },
   ],
   [
-    "tanggal dengan hari",
-    { certifications: [{ id: "sertifikat-uji", issueDate: "2025-02-11" }] },
+    "hari di luar rentang bulan",
+    { certifications: [{ id: "sertifikat-uji", issueDate: "2025-02-29" }] },
   ],
   [
     "tautan tidak aman",
@@ -276,6 +281,7 @@ test("menolak template, bagian dan pilihan desain yang tidak dikenal", () => {
     { preferences: { studio: { fontSize: 15 } } },
     { preferences: { studio: { margins: 24 } } },
     { preferences: { studio: { lineSpacing: 2 } } },
+    { preferences: { studio: { pdfVersion: "asing" } } },
     { preferences: { studio: { accentColor: "#FFFF" } } },
   ]) {
     expect(resumeSchema.safeParse({ ...metadata, design }).success).toBe(false);

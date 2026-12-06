@@ -72,16 +72,22 @@ test("navigasi dan pratinjau desktop tetap terlihat saat form digulir", async ({
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto("/builder");
   const rail = page.getByRole("group", { name: "Bagian editor" });
+  const content = rail.getByRole("button", { name: "Konten", exact: true });
   const template = rail.getByRole("button", { name: "Template", exact: true });
+  const help = rail.getByRole("link", { name: "Bantuan", exact: true });
   const panel = page.locator("#workspace-panel");
   const preview = page.getByRole("heading", { name: "Pratinjau CV" });
 
-  const labelLines = await template.evaluate((button) => {
-    const range = document.createRange();
-    range.selectNodeContents(button);
-    return range.getClientRects().length;
-  });
+  const labelLines = await template
+    .locator("span")
+    .last()
+    .evaluate((label) => {
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return range.getClientRects().length;
+    });
   expect(labelLines).toBe(1);
+  await expect(content).toHaveAttribute("aria-pressed", "true");
 
   await page
     .getByRole("button", { name: "Tambah proyek", exact: true })
@@ -90,15 +96,64 @@ test("navigasi dan pratinjau desktop tetap terlihat saat form digulir", async ({
     .poll(() => panel.evaluate((element) => element.scrollTop))
     .toBeGreaterThan(0);
   await expect(template).toBeInViewport();
+  await expect(help).toBeInViewport();
   await expect(preview).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
   await template.click();
   await expect(template).toHaveAttribute("aria-pressed", "true");
+  await expect(content).toHaveAttribute("aria-pressed", "false");
   await expect(
     panel.getByRole("heading", { name: "Template" }),
   ).toBeInViewport();
   expect(await panel.evaluate((element) => element.scrollTop)).toBe(0);
+});
+
+test("gulir formulir mobile berhenti di akhir panel dan navigasi tetap terlihat", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/builder");
+  const panel = page.locator("#workspace-panel");
+  const nav = page.getByRole("group", { name: "Bagian editor" });
+  const mode = page.getByRole("group", { name: "Mode editor" });
+
+  await panel.getByRole("button", { name: "Tambah sertifikasi" }).click();
+  await panel
+    .getByLabel("Kalender tanggal terbit", { exact: true })
+    .fill("2026-08-03");
+  const lastControl = panel.getByRole("button", {
+    name: "Tambah proyek",
+    exact: true,
+  });
+  await lastControl.focus();
+  await expect(lastControl).toBeInViewport();
+  await lastControl.hover();
+  await page.mouse.wheel(0, 1200);
+
+  await expect
+    .poll(() =>
+      panel.evaluate(
+        (element) =>
+          element.scrollHeight - element.clientHeight - element.scrollTop,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  await expect(
+    nav.getByRole("link", { name: "Bantuan", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(mode).toBeInViewport({ ratio: 1 });
+
+  await mode.getByRole("button", { name: "Pratinjau", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Pratinjau CV" }),
+  ).toBeInViewport();
+  await mode.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(
+    panel.getByRole("textbox", { name: "Tanggal terbit", exact: true }),
+  ).toHaveValue("2026-08-03");
 });
 
 test("judul draf tersimpan dan dapat dimuat kembali dari IndexedDB", async ({

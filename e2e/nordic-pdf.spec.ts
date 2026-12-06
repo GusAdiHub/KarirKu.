@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
 
 const name = "Rani Fiktif";
-const filename = "CV_Rani_Fiktif.pdf";
+const filename = "cv_Rani Fiktif.pdf";
 const portfolio = "https://example.com/portofolio-nordic";
 const summary = "Zoë, café, Łódź, ășț, Việt, résumé, €.";
 const project = "Proyek Sintetis Nordic";

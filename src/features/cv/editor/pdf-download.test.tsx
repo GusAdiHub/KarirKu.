@@ -28,6 +28,6 @@ test("nama satu kata bisa dipakai sebagai nama lengkap", () => {
     <PdfDownload name="  Sari  " preview={completedPreview} />,
   );
 
-  expect(html).toContain('download="CV_Sari.pdf"');
+  expect(html).toContain('download="cv_Sari.pdf"');
   expect(html).not.toContain("Isi kolom Nama lengkap di panel Konten");
 });

@@ -4,10 +4,19 @@ import { EntrySection } from "./entry-section";
 import { ValidatedTextField } from "./validated-text-field";
 
 const fields = [
-  { key: "name", label: "Nama proyek" },
+  {
+    key: "name",
+    label: "Nama proyek",
+    hint: "Misalnya tugas sekolah, riset, kegiatan komunitas, atau karya untuk klien.",
+  },
   { key: "role", label: "Peran dalam proyek" },
   { key: "url", label: "Tautan proyek", inputMode: "url" },
-  { key: "repositoryUrl", label: "Tautan repositori", inputMode: "url" },
+  {
+    key: "repositoryUrl",
+    label: "Tautan pendukung (opsional)",
+    hint: "Misalnya laporan, dokumentasi, atau repositori.",
+    inputMode: "url",
+  },
 ] as const;
 
 export function ProjectFields({
@@ -60,6 +69,7 @@ export function ProjectFields({
                 key={field.key}
                 id={`${panelId}-${field.key}`}
                 label={field.label}
+                hint={"hint" in field ? field.hint : undefined}
                 inputMode={"inputMode" in field ? field.inputMode : undefined}
                 schema={projectSchema.shape[field.key]}
                 savedValue={entry[field.key] ?? ""}
@@ -88,7 +98,7 @@ export function ProjectFields({
                 htmlFor={technologyId}
                 className="text-small font-semibold"
               >
-                Teknologi
+                Alat atau metode (opsional)
               </label>
               <textarea
                 id={technologyId}
@@ -109,7 +119,8 @@ export function ProjectFields({
                 }}
               />
               <p id={`${technologyId}-hint`} className="text-small text-muted">
-                Tulis satu teknologi per baris.
+                Tulis satu alat atau metode per baris. Misalnya Excel, survei
+                lapangan, atau teknik penyeduhan.
               </p>
             </div>
           </>

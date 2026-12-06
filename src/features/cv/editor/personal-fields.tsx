@@ -7,18 +7,28 @@ type TextKey = Exclude<keyof Personal, "summary">;
 type Field = {
   key: TextKey;
   label: string;
+  hint?: string;
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
 };
 
 const fields: Field[] = [
   { key: "fullName", label: "Nama lengkap" },
-  { key: "professionalTitle", label: "Posisi profesional" },
+  {
+    key: "professionalTitle",
+    label: "Posisi atau bidang",
+    hint: "Bisa posisi saat ini, posisi yang dilamar, atau bidang studi. Misalnya Staf Administrasi, Barista, atau Mahasiswa Akuntansi.",
+  },
   { key: "email", label: "Email", inputMode: "email" },
   { key: "phone", label: "Nomor telepon", inputMode: "tel" },
   { key: "location", label: "Domisili" },
   { key: "linkedinUrl", label: "Tautan LinkedIn", inputMode: "url" },
-  { key: "githubUrl", label: "Tautan GitHub", inputMode: "url" },
   { key: "portfolioUrl", label: "Tautan portofolio", inputMode: "url" },
+  {
+    key: "githubUrl",
+    label: "Tautan tambahan (opsional)",
+    hint: "Misalnya profil profesi, katalog usaha, atau GitHub.",
+    inputMode: "url",
+  },
 ];
 
 export function PersonalFields({
@@ -42,6 +52,7 @@ export function PersonalFields({
             key={field.key}
             id={`personal-${field.key}`}
             label={field.label}
+            hint={field.hint}
             inputMode={field.inputMode}
             schema={personalSchema.shape[field.key]}
             savedValue={personal[field.key] ?? ""}
